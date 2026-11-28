@@ -13,91 +13,65 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1c1c1c;--body:#6f6a62;--hair:#d9d1c2;--canvas:#f7f1e6;--canvas-soft:#efe7d8;--red:#c8322b;--red-deep:#a3261f;--on-primary:#f7f1e6;
+:root{--ink:#1c1c1c;--body:#6f6a62;--hair:#d9d1c2;--canvas:#f7f1e6;--canvas-soft:#efe7d8;--paper:#fffdf8;--red:#c8322b;--red-deep:#a3261f;--on-primary:#f7f1e6;
   --display:"Playfair Display","Times New Roman",Georgia,serif;--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ink:#1c1c1c;--canvas:#f7f1e6}}
 :root[data-theme="dark"]{--ink:#1c1c1c;--canvas:#f7f1e6}
 *{box-sizing:border-box}
 body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--serif);font-size:16px;line-height:24px}
 a{color:inherit;text-decoration:none}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+button{font:inherit;color:inherit;border-radius:0;cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
 .mast{border-bottom:3px double var(--red);padding:18px 16px 12px}
 .mast .wrap{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:1180px}
 .word{font-family:var(--display);font-size:28px;letter-spacing:-.3px;line-height:1;text-transform:uppercase}
 nav{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
 nav a{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.6px;line-height:18px;text-transform:uppercase;padding:4px 0;border-bottom:2px solid transparent}
 nav a:hover{border-bottom-color:var(--red);color:var(--red)}
-main{padding:44px 0 64px}
-.eyebrow{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.8px;line-height:18px;text-transform:uppercase;margin:0 0 12px;color:var(--red)}
-h1{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.12;letter-spacing:-.3px;margin:0 0 18px}
-.facts{list-style:none;margin:0 0 28px;padding:0;border-top:2px solid var(--red)}
-.facts li{padding:9px 0;border-bottom:1px solid var(--hair);display:flex;gap:16px}
-.facts span{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--body);min-width:72px;padding-top:2px}
-.note{color:var(--body);margin:0 0 28px}
-h2{font-family:var(--display);font-weight:400;font-size:26px;margin:0 0 14px}
-.day{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin:18px 0 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 28px}
-.slot{font-family:var(--sans);font-size:15px;line-height:20px;text-align:left;padding:12px 14px;border:1px solid var(--red);background:var(--canvas);color:var(--ink);border-radius:0;cursor:pointer}
-.slot small{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--red);margin-top:2px}
-.slot:hover:not(:disabled),.slot.pick{background:var(--red);color:var(--on-primary)}
-.slot:hover:not(:disabled) small,.slot.pick small{color:var(--on-primary)}
-.slot:disabled{border-color:var(--hair);background:var(--canvas-soft);color:var(--body);cursor:default}
-.slot:disabled small{color:var(--body)}
-.slot.mine{border:2px solid var(--ink);background:var(--canvas)}
-.slot.mine small{color:var(--ink)}
-form{border-top:1px solid var(--hair);padding-top:20px}
-label{display:block;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin:0 0 6px}
-input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--hair);background:#fffdf8;border-radius:0;margin:0 0 16px}
-input:focus{outline:2px solid var(--red);outline-offset:0}
-.btn{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;padding:12px 22px;border:1px solid var(--red);background:var(--red);color:var(--on-primary);border-radius:0;cursor:pointer}
+main{padding:44px 0 72px}
+h1{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.12;letter-spacing:-.3px;margin:0 0 8px}
+.intro{color:var(--body);margin:0 0 32px}
+.step{border-top:2px solid var(--red);padding:16px 0 28px}
+.step h2{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--red);margin:0 0 14px;display:flex;gap:10px;align-items:baseline}
+.step h2 b{font-family:var(--display);font-weight:400;font-size:22px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.opt{border:1px solid var(--hair);background:var(--paper);padding:12px 16px;text-align:left;line-height:1.25}
+.opt:hover{border-color:var(--red)}
+.opt.on{border-color:var(--red);background:var(--red);color:var(--on-primary)}
+.opt small{display:block;font-family:var(--sans);font-size:12px;color:var(--body);margin-top:3px}
+.opt.on small{color:var(--on-primary)}
+.types .opt{flex:1 1 180px;font-family:var(--display);font-size:19px}
+.sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.sub span{font-family:var(--sans);font-size:12px;color:var(--body);margin-right:4px}
+.sub .opt{font-family:var(--sans);font-size:14px;padding:7px 14px}
+.days .opt{flex:1 1 150px;font-family:var(--display);font-size:19px}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:14px}
+.times .opt{font-family:var(--sans);font-size:15px;text-align:center;padding:10px 6px}
+.empty{font-family:var(--sans);font-size:14px;color:var(--body);margin:14px 0 0}
+label{display:block;font-family:var(--sans);font-size:12px;color:var(--body);margin:0 0 6px}
+input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--hair);background:var(--paper);border-radius:0;margin:0 0 14px}
+input:focus,.opt:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.summary{border:1px solid var(--ink);background:var(--paper);padding:14px 16px;margin:4px 0 14px;font-size:17px}
+.summary.none{border-style:dashed;border-color:var(--hair);color:var(--body);font-size:15px}
+.btn{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;padding:12px 22px;border:1px solid var(--red);background:var(--red);color:var(--on-primary)}
 .btn.quiet{background:var(--canvas);color:var(--red)}
-.btn:disabled{opacity:.5;cursor:default}
-.msg{min-height:24px;margin:14px 0 0;font-family:var(--sans);font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.msg{min-height:24px;margin:12px 0 0;font-family:var(--sans);font-size:14px}
 .msg.err{color:var(--red-deep)}
-.choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:8px}
-.choice{display:block;border:1px solid var(--red);padding:22px 20px;font-family:var(--display);font-size:22px;line-height:1.25}
-.choice span{display:block;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--red);margin-bottom:8px}
-.choice:hover{background:var(--red);color:var(--on-primary)}
-.choice:hover span{color:var(--on-primary)}
-@media (max-width:640px){.choices,.types{grid-template-columns:1fr}}
-.types{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 28px}
-.type{font-family:var(--display);font-size:20px;line-height:1.25;text-align:left;padding:14px 16px;border:1px solid var(--red);background:var(--canvas);color:var(--ink);border-radius:0;cursor:pointer}
-.type small{display:block;font-family:var(--sans);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--red);margin-top:4px}
-.type.on{background:var(--red);color:var(--on-primary)}
-.type.on small{color:var(--on-primary)}
-.lens{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-14px 0 28px}
-.lens span{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--body);margin-right:6px}
-.len{font-family:var(--sans);font-size:14px;padding:8px 14px;border:1px solid var(--red);background:var(--canvas);color:var(--ink);border-radius:0;cursor:pointer}
-.len.on{background:var(--red);color:var(--on-primary)}
-.mybox .btn{margin-right:8px}
-.mybox{border:1px solid var(--ink);padding:16px;margin:0 0 28px;display:none}
-.mybox p{margin:0 0 12px}
+.mybox{border:2px solid var(--red);padding:18px;margin:0 0 32px;display:none}
+.mybox p{margin:0 0 14px;font-size:18px}
+.mybox .btn{margin:0 8px 8px 0}
 .list{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:14px;margin-top:8px}
 .list td,.list th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--hair)}
-footer{border-top:1px solid var(--hair);padding:18px 0;color:var(--body);font-size:14px}
-@media (max-width:520px){h1{font-size:32px}.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){h1{font-size:32px}.two{grid-template-columns:1fr}}
 </style>
 
 <header class="mast"><div class="wrap"><a class="word" href="/">Dr Jerry Chen</a><nav><a href="/#research">Research</a><a href="/#publications">Publications</a><a href="/#teaching">Teaching</a><a href="/teaching/meetings/" style="border-bottom-color:var(--red);color:var(--red)">Meetings</a><a href="/#cv">CV</a><a href="/#contact">Contact</a></nav></div></header>
 
 <main><div class="wrap">
-  <section id="landing" hidden>
-    <p class="eyebrow">Meetings</p>
-    <h1>Book a meeting</h1>
-    <div class="choices">
-      <a class="choice" id="cDos"><span>Director of Studies</span>Schedule a DoS meeting</a>
-      <a class="choice" id="cDiss"><span>Dissertation</span>Schedule a dissertation supervision</a>
-      <a class="choice" id="cOther"><span>Other</span>Book another appointment</a>
-    </div>
-  </section>
-  <section id="booking">
-  <p class="eyebrow"><a href="/teaching/meetings/">Meetings</a></p>
   <h1 id="title">Book a meeting</h1>
-  <ul class="facts">
-    <li><span>When</span><div id="fWhen"></div></li>
-    <li><span>Place</span><div id="fPlace"></div></li>
-  </ul>
-  <p class="note" id="fNote"></p>
+  <p class="intro" id="intro"></p>
 
   <div class="mybox" id="mine">
     <p id="mineText"></p>
@@ -105,99 +79,99 @@ footer{border-top:1px solid var(--hair);padding:18px 0;color:var(--body);font-si
     <button class="btn quiet" id="cancel" type="button">Cancel this booking</button>
   </div>
 
-  <div class="types" id="types" role="radiogroup" aria-label="Type of meeting"></div>
-  <div class="lens" id="lens" role="radiogroup" aria-label="Length of meeting"></div>
+  <div id="flow">
+    <section class="step">
+      <h2>1 <b>Meeting</b></h2>
+      <div class="row types" id="types" role="radiogroup" aria-label="Type of meeting"></div>
+      <div class="sub" id="lens" role="radiogroup" aria-label="Length"></div>
+    </section>
 
-  <h2>Available slots</h2>
-  <div id="grid"><p class="note">Loading slots.</p></div>
+    <section class="step">
+      <h2>2 <b>Day and time</b></h2>
+      <div class="row days" id="days" role="radiogroup" aria-label="Day"></div>
+      <div id="times"></div>
+    </section>
 
-  <form id="form" autocomplete="on">
-    <label for="name">Full name</label>
-    <input id="name" name="name" required maxlength="80">
-    <label for="email">Email</label>
-    <input id="email" name="email" type="email" required maxlength="120" placeholder="crsid@cam.ac.uk">
-    <label>Where</label>
-    <div class="lens" id="modes" role="radiogroup" aria-label="Where" style="margin:0 0 16px">
-      <button type="button" class="len on" data-m="person" aria-checked="true" role="radio">In person</button>
-      <button type="button" class="len" data-m="remote" aria-checked="false" role="radio">Remote</button>
-    </div>
-    <div id="aboutBox"><label for="about">What is the appointment about?</label>
-    <input id="about" name="about" maxlength="200"></div>
-    <button class="btn" id="book" type="submit" disabled>Book the selected slot</button>
-    <p class="msg" id="msg" aria-live="polite"></p>
-  </form>
+    <section class="step">
+      <h2>3 <b>Your details</b></h2>
+      <form id="form" autocomplete="on">
+        <div class="two">
+          <div><label for="name">Full name</label><input id="name" name="name" required maxlength="80"></div>
+          <div><label for="email">Email</label><input id="email" name="email" type="email" required maxlength="120" placeholder="crsid@cam.ac.uk"></div>
+        </div>
+        <div id="aboutBox"><label for="about">What is the appointment about?</label><input id="about" name="about" maxlength="200"></div>
+        <label>Where</label>
+        <div class="row" id="modes" role="radiogroup" aria-label="Where" style="margin-bottom:18px"></div>
+        <div class="summary none" id="summary">Choose a meeting, a day and a time.</div>
+        <button class="btn" id="book" type="submit" disabled>Book</button>
+        <p class="msg" id="msg" aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
 
   <div id="organiser" hidden>
-    <h2 style="margin-top:36px">Bookings</h2>
-    <p><button class="btn" id="icsAll" type="button">Download all bookings for Outlook (.ics)</button></p>
-    <table class="list"><thead><tr><th>Time</th><th>Meeting</th><th>Name</th><th>Email</th></tr></thead><tbody id="rows"></tbody></table>
+    <section class="step">
+      <h2><b>Bookings</b></h2>
+      <p><button class="btn" id="icsAll" type="button">Download all bookings for Outlook (.ics)</button></p>
+      <table class="list"><thead><tr><th>Time</th><th>Meeting</th><th>Name</th><th>Email</th></tr></thead><tbody id="rows"></tbody></table>
+    </section>
   </div>
-  </section>
 </div></main>
 
-
 <script>
-// Sessions. One entry per round of meetings; ?s= in the link picks the session, and ?type= (dos or diss)
-// preselects the kind of meeting. Times are 24-hour UK time. Each slot is `minutes` long; a meeting type
-// takes `slots` consecutive slots on the same day.
+// Sessions: one entry per round of meetings. CURRENT is shown at /teaching/meetings/; ?s= picks another,
+// ?type= (dos, diss or other) preselects the meeting. Times are 24-hour UK time in `minutes`-long slots.
 const SESSIONS = {
   "eot-2026-12-04": {
-    title: "End-of-term meetings",
+    title: "Book a meeting",
+    intro: "End-of-term meetings in Michaelmas 2026.",
     minutes: 15,
     days: [
-      {key: "2026-12-02", date: "Wednesday 2 December", start: "16:00", end: "18:00"},
-      {key: "2026-12-03", date: "Thursday 3 December", start: "16:00", end: "18:00"},
-      {key: "2026-12-04", date: "Friday 4 December", start: "14:00", end: "16:00"}
+      {key: "2026-12-02", date: "Wednesday 2 December", short: "Wed 2 Dec", start: "16:00", end: "18:00"},
+      {key: "2026-12-03", date: "Thursday 3 December", short: "Thu 3 Dec", start: "16:00", end: "18:00"},
+      {key: "2026-12-04", date: "Friday 4 December", short: "Fri 4 Dec", start: "14:00", end: "16:00"}
     ],
-    place: "Office BB36, Queens' College",
-    note: "Choose the kind of meeting and its length, then a free time."
+    place: "Office BB36, Queens' College"
   }
 };
+const CURRENT = "eot-2026-12-04";
 // lengths are in slots: with 15-minute slots, [1, 2] offers 15 or 30 minutes
 const TYPES = {
-  dos:  {label: "DoS meeting", long: "Director of Studies meeting", lengths: [1, 2]},
-  diss: {label: "Dissertation supervision", long: "Dissertation supervision", lengths: [2, 4]},
+  dos:   {label: "DoS meeting", long: "Director of Studies meeting", lengths: [1, 2]},
+  diss:  {label: "Dissertation supervision", long: "Dissertation supervision", lengths: [2, 4]},
   other: {label: "Other appointment", long: "Appointment", lengths: [1, 2]}
 };
-const CURRENT = "eot-2026-12-04";   // the session the landing page links to
 
 const CFG = {url: "https://yqehjgdzlaydvzmwnvgs.supabase.co", key: "sb_publishable_zsWof5jxkwKpfvs58HhUJg_o8LbZFNz"};
 const H = {apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json"};
 const COURSE = "p11";  // the store accepts only its course codes; meetings use exercise "meet-<session>"
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const SID = SESSIONS[params.get("s")] ? params.get("s") : null;
-const S = SID ? SESSIONS[SID] : null;
-if (!S) {
-  $("cDos").href = "?s=" + CURRENT + "&type=dos";
-  $("cDiss").href = "?s=" + CURRENT + "&type=diss";
-  $("cOther").href = "?s=" + CURRENT + "&type=other";
-  $("landing").hidden = false; $("booking").hidden = true;
-  throw new Error("landing");   // stop here; the booking code below needs a session
-}
+const SID = SESSIONS[params.get("s")] ? params.get("s") : CURRENT;
+const S = SESSIONS[SID];
 const store = {
   get(){ try { return JSON.parse(localStorage.getItem("meet-" + SID)) || null; } catch(_) { return null; } },
   set(v){ try { v ? localStorage.setItem("meet-" + SID, JSON.stringify(v)) : localStorage.removeItem("meet-" + SID); } catch(_) {} }
 };
 let type = TYPES[params.get("type")] ? params.get("type") : "dos";
-let mode = "person", len = TYPES[type].lengths[0], picked = [], held = {}, bookings = [];
-const dur = n => { const m = n * S.minutes; return m % 60 ? m + " minutes" : (m / 60) + (m === 60 ? " hour" : " hours"); };
+let len = TYPES[type].lengths[0], mode = "person", day = null, picked = [], held = {}, bookings = [];
 
-// One entry per slot: id "YYYY-MM-DD HH:MM", the day it belongs to, its start and end.
 const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 const fmt = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const dur = n => { const m = n * S.minutes; return m % 60 ? m + " minutes" : (m / 60) + (m === 60 ? " hour" : " hours"); };
 const SLOTS = [];
 S.days.forEach(d => { for (let m = toMin(d.start); m + S.minutes <= toMin(d.end); m += S.minutes)
   SLOTS.push({id: d.key + " " + fmt(m), day: d, from: fmt(m), to: fmt(m + S.minutes)}); });
 const byId = Object.fromEntries(SLOTS.map((x, i) => [x.id, i]));
-// the n consecutive slots starting at id on the same day, or null
-function run(id, n){
-  const i = byId[id]; const out = [];
+function run(id, n){   // the n consecutive slots starting at id on the same day, or null
+  const i = byId[id], out = [];
   for (let k = 0; k < n; k++) { const x = SLOTS[i + k]; if (!x || x.day !== SLOTS[i].day) return null; out.push(x.id); }
   return out;
 }
+const startsFree = d => SLOTS.filter(x => x.day === d).filter(x => { const r = run(x.id, len); return r && r.every(id => !held[id]); });
 const span = ids => { const a = SLOTS[byId[ids[0]]], b = SLOTS[byId[ids[ids.length - 1]]]; return {day: a.day, from: a.from, to: b.to}; };
 const label = ids => { const x = span(ids); return x.day.date + ", " + x.from + "–" + x.to; };
+const placeOf = b => b.mode === "remote" ? "Remote (online link sent by email)" : S.place;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 async function fetchRows(){
@@ -211,7 +185,7 @@ function resolve(rows){
   const h = {}, kept = [];
   rows.filter(x => x.t === "book" && !cancelled.has(x.token)).forEach(x => {
     const ids = x.slots || [x.slot];
-    if (ids.every(id => !h[id])) { ids.forEach(id => h[id] = x); kept.push(x); }
+    if (ids.every(id => byId[id] !== undefined && !h[id])) { ids.forEach(id => h[id] = x); kept.push(x); }
   });
   held = h; bookings = kept;
 }
@@ -221,7 +195,7 @@ async function post(obj){
   return r.ok;
 }
 
-// Calendar file (.ics) that Outlook, Apple Calendar and Google Calendar import.
+// Calendar file (.ics) for Outlook, Apple Calendar and Google Calendar.
 function utc(key, hm){   // UK local time to a UTC stamp, correct in both GMT and BST
   const [y, mo, d] = key.split("-").map(Number), [h, mi] = hm.split(":").map(Number);
   const guess = Date.UTC(y, mo - 1, d, h, mi);
@@ -250,42 +224,44 @@ const eventOf = (b, forStudent) => { const ids = b.slots || [b.slot], x = span(i
     summary: forStudent ? T.long + " with Dr Jerry Chen" : T.label + ": " + b.name,
     desc: forStudent ? "" : b.name + " <" + b.email + ">" + (b.about ? "\n" + b.about : "")}; };
 
-const placeOf = b => b.mode === "remote" ? "Remote (online link sent by email)" : S.place;
 function mine(){
   const me = store.get();
   const ok = me && held[me.slots[0]] && held[me.slots[0]].token === me.token;
   if (me && !ok) store.set(null);
   return ok ? held[me.slots[0]] : null;
 }
+const opt = (on, data, main, small) => '<button type="button" role="radio" aria-checked="' + on + '" class="opt' + (on ? " on" : "") + '" ' + data + '>' +
+  main + (small ? "<small>" + small + "</small>" : "") + "</button>";
+
 function render(){
-  const my = mine(), n = len;
+  const my = mine();
   $("mine").style.display = my ? "block" : "none";
-  if (my) $("mineText").textContent = "Your booking: " + (TYPES[my.type] || TYPES.dos).long + ", " + label(my.slots || [my.slot]) + ", " + placeOf(my) + ".";
-  $("types").innerHTML = Object.entries(TYPES).map(([k, T]) => '<button type="button" role="radio" aria-checked="' + (k === type) +
-    '" class="type' + (k === type ? " on" : "") + '" data-t="' + k + '">' + T.label + '<small>' + T.lengths.map(dur).join(" or ") + '</small></button>').join("");
-  $("types").style.display = my ? "none" : "grid";
-  $("lens").innerHTML = '<span>Length</span>' + TYPES[type].lengths.map(k => '<button type="button" role="radio" aria-checked="' + (k === len) +
-    '" class="len' + (k === len ? " on" : "") + '" data-l="' + k + '">' + dur(k) + '</button>').join("");
-  $("lens").style.display = my ? "none" : "flex";
-  const mineIds = my ? (my.slots || [my.slot]) : [];
-  $("grid").innerHTML = S.days.map(d => '<h3 class="day">' + d.date + '</h3><div class="grid">' +
-    SLOTS.filter(x => x.day === d).map(x => {
-      const r = run(x.id, n), free = r && r.every(id => !held[id]);
-      const isMine = mineIds.includes(x.id), isPick = picked.includes(x.id);
-      const tag = isMine ? "Your slot" : held[x.id] ? "Booked" : (free ? "Free" : "Not enough time");
-      const can = !my && free;
-      return '<button type="button" class="slot' + (isMine ? " mine" : "") + (isPick ? " pick" : "") + '" data-s="' + x.id + '"' +
-        (can ? "" : " disabled") + '>' + x.from + "–" + x.to + "<small>" + tag + "</small></button>";
-    }).join("") + '</div>').join("");
-  $("form").style.display = my ? "none" : "block";
+  $("flow").style.display = my ? "none" : "block";
+  if (my) $("mineText").textContent = "You are booked: " + (TYPES[my.type] || TYPES.dos).long + ", " + label(my.slots || [my.slot]) + ", " + placeOf(my) + ".";
+
+  $("types").innerHTML = Object.entries(TYPES).map(([k, T]) => opt(k === type, 'data-t="' + k + '"', T.label, T.lengths.map(dur).join(" or "))).join("");
+  $("lens").innerHTML = "<span>Length</span>" + TYPES[type].lengths.map(k => opt(k === len, 'data-l="' + k + '"', dur(k))).join("");
+
+  if (!day || !startsFree(day).length) day = S.days.find(d => startsFree(d).length) || S.days[0];
+  $("days").innerHTML = S.days.map(d => { const n = startsFree(d).length;
+    return opt(d === day, 'data-d="' + d.key + '"', d.short, d.start + "–" + d.end + " · " + (n ? n + " free" : "full")); }).join("");
+  const free = startsFree(day);
+  $("times").innerHTML = free.length ? '<div class="times">' + free.map(x => opt(picked[0] === x.id, 'data-s="' + x.id + '"', x.from)).join("") + "</div>"
+    : '<p class="empty">No ' + dur(len) + " times left on " + day.date + ".</p>";
+
   $("aboutBox").style.display = type === "other" ? "block" : "none";
-  $("book").disabled = !picked.length;
-  $("book").textContent = picked.length ? "Book " + label(picked) : "Book the selected slot";
+  $("modes").innerHTML = opt(mode === "person", 'data-m="person"', "In person", S.place) + opt(mode === "remote", 'data-m="remote"', "Remote", "Online link sent by email");
+  const ok = picked.length;
+  $("summary").className = "summary" + (ok ? "" : " none");
+  $("summary").textContent = ok ? TYPES[type].label + ", " + dur(len) + ": " + label(picked) + (mode === "remote" ? ", remote" : ", in person")
+    : "Choose a meeting, a day and a time.";
+  $("book").disabled = !ok;
+
   if (params.has("list")) {
     $("organiser").hidden = false;
     $("rows").innerHTML = bookings.slice().sort((a, b) => byId[(a.slots || [a.slot])[0]] - byId[(b.slots || [b.slot])[0]]).map(b =>
-      '<tr><td>' + esc(label(b.slots || [b.slot])) + '</td><td>' + esc((TYPES[b.type] || TYPES.dos).label + (b.mode === "remote" ? " (remote)" : "") + (b.about ? ": " + b.about : "")) + '</td><td>' + esc(b.name) +
-      '</td><td>' + esc(b.email) + '</td></tr>').join("") || '<tr><td colspan="4">No bookings yet.</td></tr>';
+      '<tr><td>' + esc(label(b.slots || [b.slot])) + '</td><td>' + esc((TYPES[b.type] || TYPES.dos).label + (b.mode === "remote" ? " (remote)" : "") + (b.about ? ": " + b.about : "")) +
+      '</td><td>' + esc(b.name) + '</td><td>' + esc(b.email) + '</td></tr>').join("") || '<tr><td colspan="4">No bookings yet.</td></tr>';
   }
 }
 async function refresh(){
@@ -295,14 +271,13 @@ async function refresh(){
   render();
 }
 
-$("types").addEventListener("click", e => { const b = e.target.closest(".type"); if (!b) return; type = b.dataset.t; len = TYPES[type].lengths[0]; picked = []; render(); });
-$("modes").addEventListener("click", e => { const b = e.target.closest(".len"); if (!b) return; mode = b.dataset.m;
-  document.querySelectorAll("#modes .len").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); }); });
-$("lens").addEventListener("click", e => { const b = e.target.closest(".len"); if (!b) return; len = +b.dataset.l; picked = []; render(); });
-$("grid").addEventListener("click", e => {
-  const b = e.target.closest(".slot"); if (!b || b.disabled) return;
-  picked = run(b.dataset.s, len) || []; $("msg").textContent = ""; render();
-});
+const on = (id, sel, fn) => $(id).addEventListener("click", e => { const b = e.target.closest(sel); if (b) { fn(b); render(); } });
+on("types", ".opt", b => { type = b.dataset.t; len = TYPES[type].lengths[0]; picked = []; });
+on("lens", ".opt", b => { len = +b.dataset.l; picked = []; });
+on("days", ".opt", b => { day = S.days.find(d => d.key === b.dataset.d); picked = []; });
+on("times", ".opt", b => { picked = run(b.dataset.s, len) || []; $("msg").textContent = ""; });
+on("modes", ".opt", b => { mode = b.dataset.m; });
+
 $("form").addEventListener("submit", async e => {
   e.preventDefault();
   const name = $("name").value.trim(), email = $("email").value.trim(), about = type === "other" ? $("about").value.trim() : "";
@@ -314,7 +289,7 @@ $("form").addEventListener("submit", async e => {
   }
   resolve(await fetchRows());
   if (held[ids[0]] && held[ids[0]].token === token) {
-    store.set({slots: ids, token}); picked = []; $("msg").textContent = "Booked. Your booking is shown above.";
+    store.set({slots: ids, token}); picked = []; $("msg").textContent = "";
   } else {
     await post({t: "cancel", token}); picked = [];
     $("msg").className = "msg err"; $("msg").textContent = "Someone booked " + label(ids) + " a moment earlier. Please choose another time.";
@@ -323,15 +298,13 @@ $("form").addEventListener("submit", async e => {
 });
 $("cancel").addEventListener("click", async () => {
   const me = store.get(); if (!me) return;
-  if (!(await post({t: "cancel", token: me.token}))) { $("msg").className = "msg err"; $("msg").textContent = "The cancellation did not go through. Please try again."; return; }
-  store.set(null); $("msg").className = "msg"; $("msg").textContent = "Your booking is cancelled."; await refresh();
+  if (!(await post({t: "cancel", token: me.token}))) { alert("The cancellation did not go through. Please try again."); return; }
+  store.set(null); await refresh();
 });
 $("addcal").addEventListener("click", () => { const my = mine(); if (my) download("meeting-jerry-chen.ics", ics([eventOf(my, true)])); });
 $("icsAll").addEventListener("click", () => download("bookings-" + SID + ".ics", ics(bookings.map(b => eventOf(b, false)))));
 
-$("title").textContent = S.title; document.title = S.title + " · Dr Jerry Chen";
-$("fWhen").innerHTML = S.days.map(d => esc(d.date + ", " + d.start + " to " + d.end)).join("<br>");
-$("fPlace").textContent = S.place + ", or remote"; $("fNote").textContent = S.note || "";
+$("title").textContent = S.title; $("intro").textContent = S.intro || "";
 refresh(); setInterval(refresh, 30000);
 </script>
 </body>
