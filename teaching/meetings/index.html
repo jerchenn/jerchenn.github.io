@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Meetings · Dr Jerry Chen</title>
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon-64.png?v=1">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=1">
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c1c1c;--body:#6f6a62;--hair:#d9d1c2;--canvas:#f7f1e6;--canvas-soft:#efe7d8;--red:#c8322b;--red-deep:#a3261f;--on-primary:#f7f1e6;
+  --display:"Playfair Display","Times New Roman",Georgia,serif;--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ink:#1c1c1c;--canvas:#f7f1e6}}
+:root[data-theme="dark"]{--ink:#1c1c1c;--canvas:#f7f1e6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--serif);font-size:16px;line-height:24px}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.mast{border-bottom:3px double var(--red);padding:18px 16px 12px}
+.mast .wrap{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:1180px}
+.word{font-family:var(--display);font-size:28px;letter-spacing:-.3px;line-height:1;text-transform:uppercase}
+nav{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+nav a{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.6px;line-height:18px;text-transform:uppercase;padding:4px 0;border-bottom:2px solid transparent}
+nav a:hover{border-bottom-color:var(--red);color:var(--red)}
+main{padding:44px 0 64px}
+.eyebrow{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.8px;line-height:18px;text-transform:uppercase;margin:0 0 12px;color:var(--red)}
+h1{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.12;letter-spacing:-.3px;margin:0 0 18px}
+.facts{list-style:none;margin:0 0 28px;padding:0;border-top:2px solid var(--red)}
+.facts li{padding:9px 0;border-bottom:1px solid var(--hair);display:flex;gap:16px}
+.facts span{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--body);min-width:72px;padding-top:2px}
+.note{color:var(--body);margin:0 0 28px}
+h2{font-family:var(--display);font-weight:400;font-size:26px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 28px}
+.slot{font-family:var(--sans);font-size:15px;line-height:20px;text-align:left;padding:12px 14px;border:1px solid var(--red);background:var(--canvas);color:var(--ink);border-radius:0;cursor:pointer}
+.slot small{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--red);margin-top:2px}
+.slot:hover:not(:disabled),.slot.pick{background:var(--red);color:var(--on-primary)}
+.slot:hover:not(:disabled) small,.slot.pick small{color:var(--on-primary)}
+.slot:disabled{border-color:var(--hair);background:var(--canvas-soft);color:var(--body);cursor:default}
+.slot:disabled small{color:var(--body)}
+.slot.mine{border:2px solid var(--ink);background:var(--canvas)}
+.slot.mine small{color:var(--ink)}
+form{border-top:1px solid var(--hair);padding-top:20px}
+label{display:block;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin:0 0 6px}
+input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--hair);background:#fffdf8;border-radius:0;margin:0 0 16px}
+input:focus{outline:2px solid var(--red);outline-offset:0}
+.btn{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;padding:12px 22px;border:1px solid var(--red);background:var(--red);color:var(--on-primary);border-radius:0;cursor:pointer}
+.btn.quiet{background:var(--canvas);color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{min-height:24px;margin:14px 0 0;font-family:var(--sans);font-size:14px}
+.msg.err{color:var(--red-deep)}
+.mybox{border:1px solid var(--ink);padding:16px;margin:0 0 28px;display:none}
+.mybox p{margin:0 0 12px}
+.list{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:14px;margin-top:8px}
+.list td,.list th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--hair)}
+footer{border-top:1px solid var(--hair);padding:18px 0;color:var(--body);font-size:14px}
+@media (max-width:520px){h1{font-size:32px}.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<header class="mast"><div class="wrap"><a class="word" href="/">Dr Jerry Chen</a><nav><a href="/#teaching">Teaching</a><a href="/#publications">Publications</a><a href="/#cv">CV</a></nav></div></header>
+
+<main><div class="wrap">
+  <p class="eyebrow">Book a slot</p>
+  <h1 id="title">Book a meeting</h1>
+  <ul class="facts">
+    <li><span>Date</span><div id="fDate"></div></li>
+    <li><span>Time</span><div id="fTime"></div></li>
+    <li><span>Place</span><div id="fPlace"></div></li>
+  </ul>
+  <p class="note" id="fNote"></p>
+
+  <div class="mybox" id="mine">
+    <p id="mineText"></p>
+    <button class="btn quiet" id="cancel" type="button">Cancel this booking</button>
+  </div>
+
+  <h2>Available slots</h2>
+  <div class="grid" id="grid"><p class="note">Loading slots.</p></div>
+
+  <form id="form" autocomplete="on">
+    <label for="name">Full name</label>
+    <input id="name" name="name" required maxlength="80">
+    <label for="topic">Anything to discuss (optional)</label>
+    <input id="topic" name="topic" maxlength="200">
+    <button class="btn" id="book" type="submit" disabled>Book the selected slot</button>
+    <p class="msg" id="msg" aria-live="polite"></p>
+  </form>
+
+  <div id="organiser" hidden>
+    <h2 style="margin-top:36px">Bookings</h2>
+    <table class="list"><thead><tr><th>Time</th><th>Name</th><th>Topic</th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+</div></main>
+
+<footer><div class="wrap">Each slot holds one student. To change a booking, cancel it here from the same device and book again, or email Jerry.</div></footer>
+
+<script>
+// Sessions. Add one entry per round of meetings; the page shows the session named by ?s= in the link,
+// or the first entry when no ?s= is given. Times are 24-hour, minutes is the slot length.
+const SESSIONS = {
+  "eot-2026-12-04": {
+    title: "End-of-term meetings",
+    date: "Friday 4 December 2026",
+    start: "14:00", end: "17:00", minutes: 15,
+    place: "Office BB36, Queens' College",
+    note: "A short meeting to review the term and plan for the next. Please choose one slot."
+  },
+  "diss-2026-12-01": {
+    title: "Dissertation supervisions",
+    date: "Tuesday 1 December 2026",
+    start: "14:00", end: "17:00", minutes: 30,
+    place: "Office BB36, Queens' College",
+    note: "A dissertation supervision. Please choose one slot."
+  }
+};
+
+const CFG = {url: "https://yqehjgdzlaydvzmwnvgs.supabase.co", key: "sb_publishable_zsWof5jxkwKpfvs58HhUJg_o8LbZFNz"};
+const H = {apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json"};
+const COURSE = "p11";  // the store accepts only its course codes; meetings use exercise "meet-<session>"
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const SID = SESSIONS[params.get("s")] ? params.get("s") : Object.keys(SESSIONS)[0];
+const S = SESSIONS[SID];
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem("meet-" + SID)) || null; } catch(_) { return null; } },
+  set(v){ try { v ? localStorage.setItem("meet-" + SID, JSON.stringify(v)) : localStorage.removeItem("meet-" + SID); } catch(_) {} }
+};
+let picked = null, active = {};
+
+function slots(){
+  const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  const fmt = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  const out = [];
+  for (let m = toMin(S.start); m + S.minutes <= toMin(S.end); m += S.minutes) out.push([fmt(m), fmt(m + S.minutes)]);
+  return out;
+}
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function fetchRows(){
+  const r = await fetch(CFG.url + "/rest/v1/posts?select=body,created_at&course=eq." + COURSE + "&exercise=eq.meet-" + SID + "&order=created_at.asc", {headers: H});
+  if (!r.ok) throw new Error("load");
+  return (await r.json()).map(p => { try { return JSON.parse(p.body); } catch(_) { return null; } }).filter(Boolean);
+}
+// The earliest booking for a slot holds it, unless the same token later cancelled it.
+function resolve(rows){
+  const cancelled = new Set(rows.filter(x => x.t === "cancel").map(x => x.token));
+  const held = {};
+  rows.filter(x => x.t === "book" && !cancelled.has(x.token)).forEach(x => { if (!held[x.slot]) held[x.slot] = x; });
+  return held;
+}
+async function post(obj){
+  const r = await fetch(CFG.url + "/rest/v1/posts", {method: "POST", headers: {...H, Prefer: "return=minimal"},
+    body: JSON.stringify({course: COURSE, exercise: "meet-" + SID, author: null, body: JSON.stringify(obj)})});
+  return r.ok;
+}
+
+function render(){
+  const me = store.get();
+  const myActive = me && active[me.slot] && active[me.slot].token === me.token;
+  if (me && !myActive) store.set(null);
+  $("mine").style.display = myActive ? "block" : "none";
+  if (myActive) $("mineText").textContent = "Your booking: " + S.date + ", " + me.slot + ", " + S.place + ".";
+  $("grid").innerHTML = slots().map(([a, b]) => {
+    const taken = active[a], mine = myActive && me.slot === a;
+    const label = mine ? "Your slot" : taken ? "Booked" : "Free";
+    return '<button type="button" class="slot' + (mine ? " mine" : "") + (picked === a ? " pick" : "") + '" data-s="' + a + '"' +
+      (taken || myActive ? " disabled" : "") + '>' + a + "–" + b + "<small>" + label + "</small></button>";
+  }).join("");
+  $("form").style.display = myActive ? "none" : "block";
+  $("book").disabled = !picked;
+  if (params.has("list")) {
+    $("organiser").hidden = false;
+    $("rows").innerHTML = slots().map(([a]) => '<tr><td>' + a + '</td><td>' + esc(active[a] ? active[a].name : "") +
+      '</td><td>' + esc(active[a] ? active[a].topic : "") + '</td></tr>').join("");
+  }
+}
+async function refresh(){
+  try { active = resolve(await fetchRows()); }
+  catch(_) { $("msg").className = "msg err"; $("msg").textContent = "The booking list could not be loaded. Please refresh the page."; }
+  if (picked && active[picked]) picked = null;
+  render();
+}
+
+$("grid").addEventListener("click", e => {
+  const b = e.target.closest(".slot"); if (!b || b.disabled) return;
+  picked = b.dataset.s; $("msg").textContent = ""; render();
+});
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("name").value.trim(); if (!picked || !name) return;
+  $("book").disabled = true; $("msg").className = "msg"; $("msg").textContent = "Booking.";
+  const token = Math.random().toString(36).slice(2) + Date.now().toString(36), slot = picked;
+  if (!(await post({t: "book", slot, name, topic: $("topic").value.trim(), token}))) {
+    $("msg").className = "msg err"; $("msg").textContent = "The booking did not go through. Please try again."; $("book").disabled = false; return;
+  }
+  active = resolve(await fetchRows());
+  if (active[slot] && active[slot].token === token) {
+    store.set({slot, token}); picked = null; $("msg").textContent = "Booked. A record of your slot is shown above.";
+  } else {
+    await post({t: "cancel", slot, token}); picked = null;
+    $("msg").className = "msg err"; $("msg").textContent = "Someone booked " + slot + " a moment earlier. Please choose another slot.";
+  }
+  render();
+});
+$("cancel").addEventListener("click", async () => {
+  const me = store.get(); if (!me) return;
+  if (!(await post({t: "cancel", slot: me.slot, token: me.token}))) { $("msg").className = "msg err"; $("msg").textContent = "The cancellation did not go through. Please try again."; return; }
+  store.set(null); $("msg").className = "msg"; $("msg").textContent = "Your booking is cancelled."; await refresh();
+});
+
+$("title").textContent = S.title; document.title = S.title + " · Dr Jerry Chen";
+$("fDate").textContent = S.date; $("fTime").textContent = S.start + " to " + S.end + ", " + S.minutes + "-minute slots";
+$("fPlace").textContent = S.place; $("fNote").textContent = S.note || "";
+refresh(); setInterval(refresh, 30000);
+</script>
+</body>
+</html>
