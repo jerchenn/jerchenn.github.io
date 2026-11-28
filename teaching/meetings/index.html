@@ -116,6 +116,11 @@ footer{border-top:1px solid var(--hair);padding:18px 0;color:var(--body);font-si
     <input id="name" name="name" required maxlength="80">
     <label for="email">Email</label>
     <input id="email" name="email" type="email" required maxlength="120" placeholder="crsid@cam.ac.uk">
+    <label>Where</label>
+    <div class="lens" id="modes" role="radiogroup" aria-label="Where" style="margin:0 0 16px">
+      <button type="button" class="len on" data-m="person" aria-checked="true" role="radio">In person</button>
+      <button type="button" class="len" data-m="remote" aria-checked="false" role="radio">Remote</button>
+    </div>
     <div id="aboutBox"><label for="about">What is the appointment about?</label>
     <input id="about" name="about" maxlength="200"></div>
     <button class="btn" id="book" type="submit" disabled>Book the selected slot</button>
@@ -175,7 +180,7 @@ const store = {
   set(v){ try { v ? localStorage.setItem("meet-" + SID, JSON.stringify(v)) : localStorage.removeItem("meet-" + SID); } catch(_) {} }
 };
 let type = TYPES[params.get("type")] ? params.get("type") : "dos";
-let len = TYPES[type].lengths[0], picked = [], held = {}, bookings = [];
+let mode = "person", len = TYPES[type].lengths[0], picked = [], held = {}, bookings = [];
 const dur = n => { const m = n * S.minutes; return m % 60 ? m + " minutes" : (m / 60) + (m === 60 ? " hour" : " hours"); };
 
 // One entry per slot: id "YYYY-MM-DD HH:MM", the day it belongs to, its start and end.
@@ -231,7 +236,7 @@ function ics(events){
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//jerchenn.com//meetings//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
   events.forEach(e => lines.push("BEGIN:VEVENT", "UID:" + e.uid + "@jerchenn.com", "DTSTAMP:" + now,
     "DTSTART:" + utc(e.key, e.from), "DTEND:" + utc(e.key, e.to), "SUMMARY:" + icsText(e.summary),
-    "LOCATION:" + icsText(S.place), "DESCRIPTION:" + icsText(e.desc || ""), "END:VEVENT"));
+    "LOCATION:" + icsText(e.where), "DESCRIPTION:" + icsText(e.desc || ""), "END:VEVENT"));
   lines.push("END:VCALENDAR");
   return lines.join("\r\n") + "\r\n";
 }
@@ -241,10 +246,11 @@ function download(name, text){
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 const eventOf = (b, forStudent) => { const ids = b.slots || [b.slot], x = span(ids), T = TYPES[b.type] || TYPES.dos;
-  return {uid: b.token, key: x.day.key, from: x.from, to: x.to,
+  return {uid: b.token, key: x.day.key, from: x.from, to: x.to, where: placeOf(b),
     summary: forStudent ? T.long + " with Dr Jerry Chen" : T.label + ": " + b.name,
     desc: forStudent ? "" : b.name + " <" + b.email + ">" + (b.about ? "\n" + b.about : "")}; };
 
+const placeOf = b => b.mode === "remote" ? "Remote (online link sent by email)" : S.place;
 function mine(){
   const me = store.get();
   const ok = me && held[me.slots[0]] && held[me.slots[0]].token === me.token;
@@ -254,7 +260,7 @@ function mine(){
 function render(){
   const my = mine(), n = len;
   $("mine").style.display = my ? "block" : "none";
-  if (my) $("mineText").textContent = "Your booking: " + (TYPES[my.type] || TYPES.dos).long + ", " + label(my.slots || [my.slot]) + ", " + S.place + ".";
+  if (my) $("mineText").textContent = "Your booking: " + (TYPES[my.type] || TYPES.dos).long + ", " + label(my.slots || [my.slot]) + ", " + placeOf(my) + ".";
   $("types").innerHTML = Object.entries(TYPES).map(([k, T]) => '<button type="button" role="radio" aria-checked="' + (k === type) +
     '" class="type' + (k === type ? " on" : "") + '" data-t="' + k + '">' + T.label + '<small>' + T.lengths.map(dur).join(" or ") + '</small></button>').join("");
   $("types").style.display = my ? "none" : "grid";
@@ -278,7 +284,7 @@ function render(){
   if (params.has("list")) {
     $("organiser").hidden = false;
     $("rows").innerHTML = bookings.slice().sort((a, b) => byId[(a.slots || [a.slot])[0]] - byId[(b.slots || [b.slot])[0]]).map(b =>
-      '<tr><td>' + esc(label(b.slots || [b.slot])) + '</td><td>' + esc((TYPES[b.type] || TYPES.dos).label + (b.about ? ": " + b.about : "")) + '</td><td>' + esc(b.name) +
+      '<tr><td>' + esc(label(b.slots || [b.slot])) + '</td><td>' + esc((TYPES[b.type] || TYPES.dos).label + (b.mode === "remote" ? " (remote)" : "") + (b.about ? ": " + b.about : "")) + '</td><td>' + esc(b.name) +
       '</td><td>' + esc(b.email) + '</td></tr>').join("") || '<tr><td colspan="4">No bookings yet.</td></tr>';
   }
 }
@@ -290,6 +296,8 @@ async function refresh(){
 }
 
 $("types").addEventListener("click", e => { const b = e.target.closest(".type"); if (!b) return; type = b.dataset.t; len = TYPES[type].lengths[0]; picked = []; render(); });
+$("modes").addEventListener("click", e => { const b = e.target.closest(".len"); if (!b) return; mode = b.dataset.m;
+  document.querySelectorAll("#modes .len").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); }); });
 $("lens").addEventListener("click", e => { const b = e.target.closest(".len"); if (!b) return; len = +b.dataset.l; picked = []; render(); });
 $("grid").addEventListener("click", e => {
   const b = e.target.closest(".slot"); if (!b || b.disabled) return;
@@ -301,7 +309,7 @@ $("form").addEventListener("submit", async e => {
   if (!picked.length || !name || !$("email").checkValidity() || (type === "other" && !about)) { $("msg").className = "msg err"; $("msg").textContent = "Please choose a time and fill in every field."; return; }
   $("book").disabled = true; $("msg").className = "msg"; $("msg").textContent = "Booking.";
   const token = Math.random().toString(36).slice(2) + Date.now().toString(36), ids = picked.slice();
-  if (!(await post({t: "book", slots: ids, type, name, email, about, token}))) {
+  if (!(await post({t: "book", slots: ids, type, mode, name, email, about, token}))) {
     $("msg").className = "msg err"; $("msg").textContent = "The booking did not go through. Please try again."; $("book").disabled = false; return;
   }
   resolve(await fetchRows());
@@ -323,7 +331,7 @@ $("icsAll").addEventListener("click", () => download("bookings-" + SID + ".ics",
 
 $("title").textContent = S.title; document.title = S.title + " · Dr Jerry Chen";
 $("fWhen").innerHTML = S.days.map(d => esc(d.date + ", " + d.start + " to " + d.end)).join("<br>");
-$("fPlace").textContent = S.place; $("fNote").textContent = S.note || "";
+$("fPlace").textContent = S.place + ", or remote"; $("fNote").textContent = S.note || "";
 refresh(); setInterval(refresh, 30000);
 </script>
 </body>
