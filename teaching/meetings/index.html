@@ -53,6 +53,12 @@ input:focus{outline:2px solid var(--red);outline-offset:0}
 .btn:disabled{opacity:.5;cursor:default}
 .msg{min-height:24px;margin:14px 0 0;font-family:var(--sans);font-size:14px}
 .msg.err{color:var(--red-deep)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+.choice{display:block;border:1px solid var(--red);padding:22px 20px;font-family:var(--display);font-size:22px;line-height:1.25}
+.choice span{display:block;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+.choice:hover{background:var(--red);color:var(--on-primary)}
+.choice:hover span{color:var(--on-primary)}
+@media (max-width:520px){.choices{grid-template-columns:1fr}}
 .mybox{border:1px solid var(--ink);padding:16px;margin:0 0 28px;display:none}
 .mybox p{margin:0 0 12px}
 .list{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:14px;margin-top:8px}
@@ -64,7 +70,16 @@ footer{border-top:1px solid var(--hair);padding:18px 0;color:var(--body);font-si
 <header class="mast"><div class="wrap"><a class="word" href="/">Dr Jerry Chen</a><nav><a href="/#research">Research</a><a href="/#publications">Publications</a><a href="/#teaching">Teaching</a><a href="/teaching/meetings/" style="border-bottom-color:var(--red);color:var(--red)">Current students</a><a href="/#cv">CV</a><a href="/#contact">Contact</a></nav></div></header>
 
 <main><div class="wrap">
-  <p class="eyebrow">Book a slot</p>
+  <section id="landing" hidden>
+    <p class="eyebrow">Current students</p>
+    <h1>Book a meeting</h1>
+    <div class="choices">
+      <a class="choice" href="?s=eot-2026-12-04" id="cDos"><span>Director of Studies</span>Schedule a DoS meeting</a>
+      <a class="choice" href="?s=diss-2026-12-01" id="cDiss"><span>Dissertation</span>Schedule a dissertation supervision</a>
+    </div>
+  </section>
+  <section id="booking">
+  <p class="eyebrow"><a href="/teaching/meetings/">Current students</a></p>
   <h1 id="title">Book a meeting</h1>
   <ul class="facts">
     <li><span>Date</span><div id="fDate"></div></li>
@@ -94,6 +109,7 @@ footer{border-top:1px solid var(--hair);padding:18px 0;color:var(--body);font-si
     <h2 style="margin-top:36px">Bookings</h2>
     <table class="list"><thead><tr><th>Time</th><th>Name</th><th>Email</th></tr></thead><tbody id="rows"></tbody></table>
   </div>
+  </section>
 </div></main>
 
 
@@ -102,13 +118,15 @@ footer{border-top:1px solid var(--hair);padding:18px 0;color:var(--body);font-si
 // or the first entry when no ?s= is given. Times are 24-hour, minutes is the slot length.
 const SESSIONS = {
   "eot-2026-12-04": {
-    title: "End-of-term meetings",
+    group: "dos",
+    title: "Director of Studies meetings",
     date: "Friday 4 December 2026",
     start: "14:00", end: "17:00", minutes: 15,
     place: "Office BB36, Queens' College",
-    note: "A short meeting to review the term and plan for the next. Please choose one slot."
+    note: "An end-of-term meeting to review the term and plan for the next. Please choose one slot."
   },
   "diss-2026-12-01": {
+    group: "diss",
     title: "Dissertation supervisions",
     date: "Tuesday 1 December 2026",
     start: "14:00", end: "17:00", minutes: 30,
@@ -122,8 +140,17 @@ const H = {apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": 
 const COURSE = "p11";  // the store accepts only its course codes; meetings use exercise "meet-<session>"
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const SID = SESSIONS[params.get("s")] ? params.get("s") : Object.keys(SESSIONS)[0];
-const S = SESSIONS[SID];
+const SID = SESSIONS[params.get("s")] ? params.get("s") : null;
+const S = SID ? SESSIONS[SID] : null;
+if (!S) {
+  // landing: link each group to its first listed session
+  const first = g => Object.keys(SESSIONS).find(k => SESSIONS[k].group === g);
+  if (first("dos")) document.getElementById("cDos").href = "?s=" + first("dos");
+  if (first("diss")) document.getElementById("cDiss").href = "?s=" + first("diss");
+  document.getElementById("landing").hidden = false;
+  document.getElementById("booking").hidden = true;
+  throw new Error("landing");   // stop here; the booking code below needs a session
+}
 const store = {
   get(){ try { return JSON.parse(localStorage.getItem("meet-" + SID)) || null; } catch(_) { return null; } },
   set(v){ try { v ? localStorage.setItem("meet-" + SID, JSON.stringify(v)) : localStorage.removeItem("meet-" + SID); } catch(_) {} }
