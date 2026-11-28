@@ -45,7 +45,8 @@ h1{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.12;le
 .sub span{font-family:var(--sans);font-size:12px;color:var(--body);margin-right:4px}
 .sub .opt{font-family:var(--sans);font-size:14px;padding:7px 14px}
 .days .opt{flex:1 1 150px;font-family:var(--display);font-size:19px}
-.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:14px}
+.times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.times i{display:block}
 .times .opt{font-family:var(--sans);font-size:15px;text-align:center;padding:10px 6px}
 .empty{font-family:var(--sans);font-size:14px;color:var(--body);margin:14px 0 0}
 label{display:block;font-family:var(--sans);font-size:12px;color:var(--body);margin:0 0 6px}
@@ -249,7 +250,10 @@ function render(){
   $("days").innerHTML = S.days.map(d => { const n = startsFree(d).length;
     return opt(d === day, 'data-d="' + d.key + '"', d.short, d.start + "–" + d.end + " · " + (n ? n + " free" : "full")); }).join("");
   const free = startsFree(day);
-  $("times").innerHTML = free.length ? '<div class="times">' + free.map(x => opt(picked[0] === x.id, 'data-s="' + x.id + '"', x.from)).join("") + "</div>"
+  // one row per hour, columns :00 :15 :30 :45; a time that is not free leaves its cell empty so the columns stay aligned
+  const freeIds = new Set(free.map(x => x.id));
+  $("times").innerHTML = free.length ? '<div class="times">' + SLOTS.filter(x => x.day === day).map(x =>
+      freeIds.has(x.id) ? opt(picked[0] === x.id, 'data-s="' + x.id + '"', x.from) : "<i></i>").join("") + "</div>"
     : '<p class="empty">No ' + dur(len) + " times left on " + day.date + ".</p>";
 
   $("aboutBox").style.display = type === "other" ? "block" : "none";
