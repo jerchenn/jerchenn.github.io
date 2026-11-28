@@ -35,6 +35,7 @@ h1{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.12;le
 .facts span{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--body);min-width:72px;padding-top:2px}
 .note{color:var(--body);margin:0 0 28px}
 h2{font-family:var(--display);font-weight:400;font-size:26px;margin:0 0 14px}
+.day{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin:18px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 28px}
 .slot{font-family:var(--sans);font-size:15px;line-height:20px;text-align:left;padding:12px 14px;border:1px solid var(--red);background:var(--canvas);color:var(--ink);border-radius:0;cursor:pointer}
 .slot small{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--red);margin-top:2px}
@@ -53,12 +54,22 @@ input:focus{outline:2px solid var(--red);outline-offset:0}
 .btn:disabled{opacity:.5;cursor:default}
 .msg{min-height:24px;margin:14px 0 0;font-family:var(--sans);font-size:14px}
 .msg.err{color:var(--red-deep)}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+.choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:8px}
 .choice{display:block;border:1px solid var(--red);padding:22px 20px;font-family:var(--display);font-size:22px;line-height:1.25}
 .choice span{display:block;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--red);margin-bottom:8px}
 .choice:hover{background:var(--red);color:var(--on-primary)}
 .choice:hover span{color:var(--on-primary)}
-@media (max-width:520px){.choices{grid-template-columns:1fr}}
+@media (max-width:640px){.choices,.types{grid-template-columns:1fr}}
+.types{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 28px}
+.type{font-family:var(--display);font-size:20px;line-height:1.25;text-align:left;padding:14px 16px;border:1px solid var(--red);background:var(--canvas);color:var(--ink);border-radius:0;cursor:pointer}
+.type small{display:block;font-family:var(--sans);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--red);margin-top:4px}
+.type.on{background:var(--red);color:var(--on-primary)}
+.type.on small{color:var(--on-primary)}
+.lens{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-14px 0 28px}
+.lens span{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--body);margin-right:6px}
+.len{font-family:var(--sans);font-size:14px;padding:8px 14px;border:1px solid var(--red);background:var(--canvas);color:var(--ink);border-radius:0;cursor:pointer}
+.len.on{background:var(--red);color:var(--on-primary)}
+.mybox .btn{margin-right:8px}
 .mybox{border:1px solid var(--ink);padding:16px;margin:0 0 28px;display:none}
 .mybox p{margin:0 0 12px}
 .list{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:14px;margin-top:8px}
@@ -67,73 +78,83 @@ footer{border-top:1px solid var(--hair);padding:18px 0;color:var(--body);font-si
 @media (max-width:520px){h1{font-size:32px}.grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 
-<header class="mast"><div class="wrap"><a class="word" href="/">Dr Jerry Chen</a><nav><a href="/#research">Research</a><a href="/#publications">Publications</a><a href="/#teaching">Teaching</a><a href="/teaching/meetings/" style="border-bottom-color:var(--red);color:var(--red)">Current students</a><a href="/#cv">CV</a><a href="/#contact">Contact</a></nav></div></header>
+<header class="mast"><div class="wrap"><a class="word" href="/">Dr Jerry Chen</a><nav><a href="/#research">Research</a><a href="/#publications">Publications</a><a href="/#teaching">Teaching</a><a href="/teaching/meetings/" style="border-bottom-color:var(--red);color:var(--red)">Meetings</a><a href="/#cv">CV</a><a href="/#contact">Contact</a></nav></div></header>
 
 <main><div class="wrap">
   <section id="landing" hidden>
-    <p class="eyebrow">Current students</p>
+    <p class="eyebrow">Meetings</p>
     <h1>Book a meeting</h1>
     <div class="choices">
-      <a class="choice" href="?s=eot-2026-12-04" id="cDos"><span>Director of Studies</span>Schedule a DoS meeting</a>
-      <a class="choice" href="?s=diss-2026-12-01" id="cDiss"><span>Dissertation</span>Schedule a dissertation supervision</a>
+      <a class="choice" id="cDos"><span>Director of Studies</span>Schedule a DoS meeting</a>
+      <a class="choice" id="cDiss"><span>Dissertation</span>Schedule a dissertation supervision</a>
+      <a class="choice" id="cOther"><span>Other</span>Book another appointment</a>
     </div>
   </section>
   <section id="booking">
-  <p class="eyebrow"><a href="/teaching/meetings/">Current students</a></p>
+  <p class="eyebrow"><a href="/teaching/meetings/">Meetings</a></p>
   <h1 id="title">Book a meeting</h1>
   <ul class="facts">
-    <li><span>Date</span><div id="fDate"></div></li>
-    <li><span>Time</span><div id="fTime"></div></li>
+    <li><span>When</span><div id="fWhen"></div></li>
     <li><span>Place</span><div id="fPlace"></div></li>
   </ul>
   <p class="note" id="fNote"></p>
 
   <div class="mybox" id="mine">
     <p id="mineText"></p>
+    <button class="btn" id="addcal" type="button">Add to calendar</button>
     <button class="btn quiet" id="cancel" type="button">Cancel this booking</button>
   </div>
 
+  <div class="types" id="types" role="radiogroup" aria-label="Type of meeting"></div>
+  <div class="lens" id="lens" role="radiogroup" aria-label="Length of meeting"></div>
+
   <h2>Available slots</h2>
-  <div class="grid" id="grid"><p class="note">Loading slots.</p></div>
+  <div id="grid"><p class="note">Loading slots.</p></div>
 
   <form id="form" autocomplete="on">
     <label for="name">Full name</label>
     <input id="name" name="name" required maxlength="80">
     <label for="email">Email</label>
     <input id="email" name="email" type="email" required maxlength="120" placeholder="crsid@cam.ac.uk">
+    <div id="aboutBox"><label for="about">What is the appointment about?</label>
+    <input id="about" name="about" maxlength="200"></div>
     <button class="btn" id="book" type="submit" disabled>Book the selected slot</button>
     <p class="msg" id="msg" aria-live="polite"></p>
   </form>
 
   <div id="organiser" hidden>
     <h2 style="margin-top:36px">Bookings</h2>
-    <table class="list"><thead><tr><th>Time</th><th>Name</th><th>Email</th></tr></thead><tbody id="rows"></tbody></table>
+    <p><button class="btn" id="icsAll" type="button">Download all bookings for Outlook (.ics)</button></p>
+    <table class="list"><thead><tr><th>Time</th><th>Meeting</th><th>Name</th><th>Email</th></tr></thead><tbody id="rows"></tbody></table>
   </div>
   </section>
 </div></main>
 
 
 <script>
-// Sessions. Add one entry per round of meetings; the page shows the session named by ?s= in the link,
-// or the first entry when no ?s= is given. Times are 24-hour, minutes is the slot length.
+// Sessions. One entry per round of meetings; ?s= in the link picks the session, and ?type= (dos or diss)
+// preselects the kind of meeting. Times are 24-hour UK time. Each slot is `minutes` long; a meeting type
+// takes `slots` consecutive slots on the same day.
 const SESSIONS = {
   "eot-2026-12-04": {
-    group: "dos",
-    title: "Director of Studies meetings",
-    date: "Friday 4 December 2026",
-    start: "14:00", end: "17:00", minutes: 15,
+    title: "End-of-term meetings",
+    minutes: 15,
+    days: [
+      {key: "2026-12-02", date: "Wednesday 2 December", start: "16:00", end: "17:00"},
+      {key: "2026-12-03", date: "Thursday 3 December", start: "16:00", end: "17:00"},
+      {key: "2026-12-04", date: "Friday 4 December", start: "14:00", end: "16:00"}
+    ],
     place: "Office BB36, Queens' College",
-    note: "An end-of-term meeting to review the term and plan for the next. Please choose one slot."
-  },
-  "diss-2026-12-01": {
-    group: "diss",
-    title: "Dissertation supervisions",
-    date: "Tuesday 1 December 2026",
-    start: "14:00", end: "17:00", minutes: 30,
-    place: "Office BB36, Queens' College",
-    note: "A dissertation supervision. Please choose one slot."
+    note: "Choose the kind of meeting and its length, then a free time."
   }
 };
+// lengths are in slots: with 15-minute slots, [1, 2] offers 15 or 30 minutes
+const TYPES = {
+  dos:  {label: "DoS meeting", long: "Director of Studies meeting", lengths: [1, 2]},
+  diss: {label: "Dissertation supervision", long: "Dissertation supervision", lengths: [2, 4]},
+  other: {label: "Other appointment", long: "Appointment", lengths: [1, 2]}
+};
+const CURRENT = "eot-2026-12-04";   // the session the landing page links to
 
 const CFG = {url: "https://yqehjgdzlaydvzmwnvgs.supabase.co", key: "sb_publishable_zsWof5jxkwKpfvs58HhUJg_o8LbZFNz"};
 const H = {apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json"};
@@ -143,27 +164,35 @@ const params = new URLSearchParams(location.search);
 const SID = SESSIONS[params.get("s")] ? params.get("s") : null;
 const S = SID ? SESSIONS[SID] : null;
 if (!S) {
-  // landing: link each group to its first listed session
-  const first = g => Object.keys(SESSIONS).find(k => SESSIONS[k].group === g);
-  if (first("dos")) document.getElementById("cDos").href = "?s=" + first("dos");
-  if (first("diss")) document.getElementById("cDiss").href = "?s=" + first("diss");
-  document.getElementById("landing").hidden = false;
-  document.getElementById("booking").hidden = true;
+  $("cDos").href = "?s=" + CURRENT + "&type=dos";
+  $("cDiss").href = "?s=" + CURRENT + "&type=diss";
+  $("cOther").href = "?s=" + CURRENT + "&type=other";
+  $("landing").hidden = false; $("booking").hidden = true;
   throw new Error("landing");   // stop here; the booking code below needs a session
 }
 const store = {
   get(){ try { return JSON.parse(localStorage.getItem("meet-" + SID)) || null; } catch(_) { return null; } },
   set(v){ try { v ? localStorage.setItem("meet-" + SID, JSON.stringify(v)) : localStorage.removeItem("meet-" + SID); } catch(_) {} }
 };
-let picked = null, active = {};
+let type = TYPES[params.get("type")] ? params.get("type") : "dos";
+let len = TYPES[type].lengths[0], picked = [], held = {}, bookings = [];
+const dur = n => { const m = n * S.minutes; return m % 60 ? m + " minutes" : (m / 60) + (m === 60 ? " hour" : " hours"); };
 
-function slots(){
-  const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
-  const fmt = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
-  const out = [];
-  for (let m = toMin(S.start); m + S.minutes <= toMin(S.end); m += S.minutes) out.push([fmt(m), fmt(m + S.minutes)]);
+// One entry per slot: id "YYYY-MM-DD HH:MM", the day it belongs to, its start and end.
+const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const fmt = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const SLOTS = [];
+S.days.forEach(d => { for (let m = toMin(d.start); m + S.minutes <= toMin(d.end); m += S.minutes)
+  SLOTS.push({id: d.key + " " + fmt(m), day: d, from: fmt(m), to: fmt(m + S.minutes)}); });
+const byId = Object.fromEntries(SLOTS.map((x, i) => [x.id, i]));
+// the n consecutive slots starting at id on the same day, or null
+function run(id, n){
+  const i = byId[id]; const out = [];
+  for (let k = 0; k < n; k++) { const x = SLOTS[i + k]; if (!x || x.day !== SLOTS[i].day) return null; out.push(x.id); }
   return out;
 }
+const span = ids => { const a = SLOTS[byId[ids[0]]], b = SLOTS[byId[ids[ids.length - 1]]]; return {day: a.day, from: a.from, to: b.to}; };
+const label = ids => { const x = span(ids); return x.day.date + ", " + x.from + "–" + x.to; };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 async function fetchRows(){
@@ -171,12 +200,15 @@ async function fetchRows(){
   if (!r.ok) throw new Error("load");
   return (await r.json()).map(p => { try { return JSON.parse(p.body); } catch(_) { return null; } }).filter(Boolean);
 }
-// The earliest booking for a slot holds it, unless the same token later cancelled it.
+// Bookings are taken in the order they were made; one holds its slots only if all of them were still free.
 function resolve(rows){
   const cancelled = new Set(rows.filter(x => x.t === "cancel").map(x => x.token));
-  const held = {};
-  rows.filter(x => x.t === "book" && !cancelled.has(x.token)).forEach(x => { if (!held[x.slot]) held[x.slot] = x; });
-  return held;
+  const h = {}, kept = [];
+  rows.filter(x => x.t === "book" && !cancelled.has(x.token)).forEach(x => {
+    const ids = x.slots || [x.slot];
+    if (ids.every(id => !h[id])) { ids.forEach(id => h[id] = x); kept.push(x); }
+  });
+  held = h; bookings = kept;
 }
 async function post(obj){
   const r = await fetch(CFG.url + "/rest/v1/posts", {method: "POST", headers: {...H, Prefer: "return=minimal"},
@@ -184,63 +216,113 @@ async function post(obj){
   return r.ok;
 }
 
-function render(){
+// Calendar file (.ics) that Outlook, Apple Calendar and Google Calendar import.
+function utc(key, hm){   // UK local time to a UTC stamp, correct in both GMT and BST
+  const [y, mo, d] = key.split("-").map(Number), [h, mi] = hm.split(":").map(Number);
+  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/London", hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"}).formatToParts(new Date(guess)).map(x => [x.type, x.value]));
+  const shown = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+  return new Date(guess - (shown - guess)).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+}
+const icsText = t => String(t).replace(/[\;,]/g, m => "\\" + m).replace(/\n/g, "\\n");
+function ics(events){
+  const now = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//jerchenn.com//meetings//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  events.forEach(e => lines.push("BEGIN:VEVENT", "UID:" + e.uid + "@jerchenn.com", "DTSTAMP:" + now,
+    "DTSTART:" + utc(e.key, e.from), "DTEND:" + utc(e.key, e.to), "SUMMARY:" + icsText(e.summary),
+    "LOCATION:" + icsText(S.place), "DESCRIPTION:" + icsText(e.desc || ""), "END:VEVENT"));
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n") + "\r\n";
+}
+function download(name, text){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type: "text/calendar"})); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+const eventOf = (b, forStudent) => { const ids = b.slots || [b.slot], x = span(ids), T = TYPES[b.type] || TYPES.dos;
+  return {uid: b.token, key: x.day.key, from: x.from, to: x.to,
+    summary: forStudent ? T.long + " with Dr Jerry Chen" : T.label + ": " + b.name,
+    desc: forStudent ? "" : b.name + " <" + b.email + ">" + (b.about ? "\n" + b.about : "")}; };
+
+function mine(){
   const me = store.get();
-  const myActive = me && active[me.slot] && active[me.slot].token === me.token;
-  if (me && !myActive) store.set(null);
-  $("mine").style.display = myActive ? "block" : "none";
-  if (myActive) $("mineText").textContent = "Your booking: " + S.date + ", " + me.slot + ", " + S.place + ".";
-  $("grid").innerHTML = slots().map(([a, b]) => {
-    const taken = active[a], mine = myActive && me.slot === a;
-    const label = mine ? "Your slot" : taken ? "Booked" : "Free";
-    return '<button type="button" class="slot' + (mine ? " mine" : "") + (picked === a ? " pick" : "") + '" data-s="' + a + '"' +
-      (taken || myActive ? " disabled" : "") + '>' + a + "–" + b + "<small>" + label + "</small></button>";
-  }).join("");
-  $("form").style.display = myActive ? "none" : "block";
-  $("book").disabled = !picked;
+  const ok = me && held[me.slots[0]] && held[me.slots[0]].token === me.token;
+  if (me && !ok) store.set(null);
+  return ok ? held[me.slots[0]] : null;
+}
+function render(){
+  const my = mine(), n = len;
+  $("mine").style.display = my ? "block" : "none";
+  if (my) $("mineText").textContent = "Your booking: " + (TYPES[my.type] || TYPES.dos).long + ", " + label(my.slots || [my.slot]) + ", " + S.place + ".";
+  $("types").innerHTML = Object.entries(TYPES).map(([k, T]) => '<button type="button" role="radio" aria-checked="' + (k === type) +
+    '" class="type' + (k === type ? " on" : "") + '" data-t="' + k + '">' + T.label + '<small>' + T.lengths.map(dur).join(" or ") + '</small></button>').join("");
+  $("types").style.display = my ? "none" : "grid";
+  $("lens").innerHTML = '<span>Length</span>' + TYPES[type].lengths.map(k => '<button type="button" role="radio" aria-checked="' + (k === len) +
+    '" class="len' + (k === len ? " on" : "") + '" data-l="' + k + '">' + dur(k) + '</button>').join("");
+  $("lens").style.display = my ? "none" : "flex";
+  const mineIds = my ? (my.slots || [my.slot]) : [];
+  $("grid").innerHTML = S.days.map(d => '<h3 class="day">' + d.date + '</h3><div class="grid">' +
+    SLOTS.filter(x => x.day === d).map(x => {
+      const r = run(x.id, n), free = r && r.every(id => !held[id]);
+      const isMine = mineIds.includes(x.id), isPick = picked.includes(x.id);
+      const tag = isMine ? "Your slot" : held[x.id] ? "Booked" : (free ? "Free" : "Not enough time");
+      const can = !my && free;
+      return '<button type="button" class="slot' + (isMine ? " mine" : "") + (isPick ? " pick" : "") + '" data-s="' + x.id + '"' +
+        (can ? "" : " disabled") + '>' + x.from + "–" + x.to + "<small>" + tag + "</small></button>";
+    }).join("") + '</div>').join("");
+  $("form").style.display = my ? "none" : "block";
+  $("aboutBox").style.display = type === "other" ? "block" : "none";
+  $("book").disabled = !picked.length;
+  $("book").textContent = picked.length ? "Book " + label(picked) : "Book the selected slot";
   if (params.has("list")) {
     $("organiser").hidden = false;
-    $("rows").innerHTML = slots().map(([a]) => '<tr><td>' + a + '</td><td>' + esc(active[a] ? active[a].name : "") +
-      '</td><td>' + esc(active[a] ? active[a].email : "") + '</td></tr>').join("");
+    $("rows").innerHTML = bookings.slice().sort((a, b) => byId[(a.slots || [a.slot])[0]] - byId[(b.slots || [b.slot])[0]]).map(b =>
+      '<tr><td>' + esc(label(b.slots || [b.slot])) + '</td><td>' + esc((TYPES[b.type] || TYPES.dos).label + (b.about ? ": " + b.about : "")) + '</td><td>' + esc(b.name) +
+      '</td><td>' + esc(b.email) + '</td></tr>').join("") || '<tr><td colspan="4">No bookings yet.</td></tr>';
   }
 }
 async function refresh(){
-  try { active = resolve(await fetchRows()); }
+  try { resolve(await fetchRows()); }
   catch(_) { $("msg").className = "msg err"; $("msg").textContent = "The booking list could not be loaded. Please refresh the page."; }
-  if (picked && active[picked]) picked = null;
+  if (picked.some(id => held[id])) picked = [];
   render();
 }
 
+$("types").addEventListener("click", e => { const b = e.target.closest(".type"); if (!b) return; type = b.dataset.t; len = TYPES[type].lengths[0]; picked = []; render(); });
+$("lens").addEventListener("click", e => { const b = e.target.closest(".len"); if (!b) return; len = +b.dataset.l; picked = []; render(); });
 $("grid").addEventListener("click", e => {
   const b = e.target.closest(".slot"); if (!b || b.disabled) return;
-  picked = b.dataset.s; $("msg").textContent = ""; render();
+  picked = run(b.dataset.s, len) || []; $("msg").textContent = ""; render();
 });
 $("form").addEventListener("submit", async e => {
   e.preventDefault();
-  const name = $("name").value.trim(), email = $("email").value.trim();
-  if (!picked || !name || !$("email").checkValidity()) { $("msg").className = "msg err"; $("msg").textContent = "Please enter your full name and a valid email."; return; }
+  const name = $("name").value.trim(), email = $("email").value.trim(), about = type === "other" ? $("about").value.trim() : "";
+  if (!picked.length || !name || !$("email").checkValidity() || (type === "other" && !about)) { $("msg").className = "msg err"; $("msg").textContent = "Please choose a time and fill in every field."; return; }
   $("book").disabled = true; $("msg").className = "msg"; $("msg").textContent = "Booking.";
-  const token = Math.random().toString(36).slice(2) + Date.now().toString(36), slot = picked;
-  if (!(await post({t: "book", slot, name, email, token}))) {
+  const token = Math.random().toString(36).slice(2) + Date.now().toString(36), ids = picked.slice();
+  if (!(await post({t: "book", slots: ids, type, name, email, about, token}))) {
     $("msg").className = "msg err"; $("msg").textContent = "The booking did not go through. Please try again."; $("book").disabled = false; return;
   }
-  active = resolve(await fetchRows());
-  if (active[slot] && active[slot].token === token) {
-    store.set({slot, token}); picked = null; $("msg").textContent = "Booked. A record of your slot is shown above.";
+  resolve(await fetchRows());
+  if (held[ids[0]] && held[ids[0]].token === token) {
+    store.set({slots: ids, token}); picked = []; $("msg").textContent = "Booked. Your booking is shown above.";
   } else {
-    await post({t: "cancel", slot, token}); picked = null;
-    $("msg").className = "msg err"; $("msg").textContent = "Someone booked " + slot + " a moment earlier. Please choose another slot.";
+    await post({t: "cancel", token}); picked = [];
+    $("msg").className = "msg err"; $("msg").textContent = "Someone booked " + label(ids) + " a moment earlier. Please choose another time.";
   }
   render();
 });
 $("cancel").addEventListener("click", async () => {
   const me = store.get(); if (!me) return;
-  if (!(await post({t: "cancel", slot: me.slot, token: me.token}))) { $("msg").className = "msg err"; $("msg").textContent = "The cancellation did not go through. Please try again."; return; }
+  if (!(await post({t: "cancel", token: me.token}))) { $("msg").className = "msg err"; $("msg").textContent = "The cancellation did not go through. Please try again."; return; }
   store.set(null); $("msg").className = "msg"; $("msg").textContent = "Your booking is cancelled."; await refresh();
 });
+$("addcal").addEventListener("click", () => { const my = mine(); if (my) download("meeting-jerry-chen.ics", ics([eventOf(my, true)])); });
+$("icsAll").addEventListener("click", () => download("bookings-" + SID + ".ics", ics(bookings.map(b => eventOf(b, false)))));
 
 $("title").textContent = S.title; document.title = S.title + " · Dr Jerry Chen";
-$("fDate").textContent = S.date; $("fTime").textContent = S.start + " to " + S.end + ", " + S.minutes + "-minute slots";
+$("fWhen").innerHTML = S.days.map(d => esc(d.date + ", " + d.start + " to " + d.end)).join("<br>");
 $("fPlace").textContent = S.place; $("fNote").textContent = S.note || "";
 refresh(); setInterval(refresh, 30000);
 </script>
