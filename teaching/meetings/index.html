@@ -179,11 +179,14 @@ async function fetchRows(){
   if (!r.ok) throw new Error("load");
   return (await r.json()).map(p => { try { return JSON.parse(p.body); } catch(_) { return null; } }).filter(Boolean);
 }
+// A booking stores only the SHA-256 hash of its token (th); the token itself stays in the student's browser.
+// Cancelling publishes the token, so only the person holding it can cancel.
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, "0")).join("");
 // Bookings are taken in the order they were made; one holds its slots only if all of them were still free.
-function resolve(rows){
-  const cancelled = new Set(rows.filter(x => x.t === "cancel").map(x => x.token));
+async function resolve(rows){
+  const cancelled = new Set(await Promise.all(rows.filter(x => x.t === "cancel" && x.token).map(x => sha(x.token))));
   const h = {}, kept = [];
-  rows.filter(x => x.t === "book" && !cancelled.has(x.token)).forEach(x => {
+  rows.filter(x => x.t === "book" && x.th && !cancelled.has(x.th)).forEach(x => {
     const ids = x.slots || [x.slot];
     if (ids.every(id => byId[id] !== undefined && !h[id])) { ids.forEach(id => h[id] = x); kept.push(x); }
   });
@@ -220,13 +223,13 @@ function download(name, text){
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 const eventOf = (b, forStudent) => { const ids = b.slots || [b.slot], x = span(ids), T = TYPES[b.type] || TYPES.dos;
-  return {uid: b.token, key: x.day.key, from: x.from, to: x.to, where: placeOf(b),
+  return {uid: b.th, key: x.day.key, from: x.from, to: x.to, where: placeOf(b),
     summary: forStudent ? T.long + " with Dr Jerry Chen" : T.label + ": " + b.name,
     desc: forStudent ? "" : b.name + " <" + b.email + ">" + (b.about ? "\n" + b.about : "")}; };
 
 function mine(){
   const me = store.get();
-  const ok = me && held[me.slots[0]] && held[me.slots[0]].token === me.token;
+  const ok = me && me.th && held[me.slots[0]] && held[me.slots[0]].th === me.th;
   if (me && !ok) store.set(null);
   return ok ? held[me.slots[0]] : null;
 }
@@ -265,7 +268,7 @@ function render(){
   }
 }
 async function refresh(){
-  try { resolve(await fetchRows()); }
+  try { await resolve(await fetchRows()); }
   catch(_) { $("msg").className = "msg err"; $("msg").textContent = "The booking list could not be loaded. Please refresh the page."; }
   if (picked.some(id => held[id])) picked = [];
   render();
@@ -283,13 +286,13 @@ $("form").addEventListener("submit", async e => {
   const name = $("name").value.trim(), email = $("email").value.trim(), about = type === "other" ? $("about").value.trim() : "";
   if (!picked.length || !name || !$("email").checkValidity() || (type === "other" && !about)) { $("msg").className = "msg err"; $("msg").textContent = "Please choose a time and fill in every field."; return; }
   $("book").disabled = true; $("msg").className = "msg"; $("msg").textContent = "Booking.";
-  const token = Math.random().toString(36).slice(2) + Date.now().toString(36), ids = picked.slice();
-  if (!(await post({t: "book", slots: ids, type, mode, name, email, about, token}))) {
+  const token = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""), th = await sha(token), ids = picked.slice();
+  if (!(await post({t: "book", slots: ids, type, mode, name, email, about, th}))) {
     $("msg").className = "msg err"; $("msg").textContent = "The booking did not go through. Please try again."; $("book").disabled = false; return;
   }
-  resolve(await fetchRows());
-  if (held[ids[0]] && held[ids[0]].token === token) {
-    store.set({slots: ids, token}); picked = []; $("msg").textContent = "";
+  await resolve(await fetchRows());
+  if (held[ids[0]] && held[ids[0]].th === th) {
+    store.set({slots: ids, token, th}); picked = []; $("msg").textContent = "";
   } else {
     await post({t: "cancel", token}); picked = [];
     $("msg").className = "msg err"; $("msg").textContent = "Someone booked " + label(ids) + " a moment earlier. Please choose another time.";
