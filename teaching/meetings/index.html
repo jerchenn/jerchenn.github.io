@@ -113,8 +113,7 @@ input:focus,.opt:focus-visible{outline:2px solid var(--red);outline-offset:1px}
   <div id="organiser" hidden>
     <section class="step">
       <h2><b>Bookings</b></h2>
-      <p><button class="btn" id="icsAll" type="button">Download all bookings for Outlook (.ics)</button></p>
-      <table class="list"><thead><tr><th>Time</th><th>Meeting</th><th>Name</th><th>Email</th></tr></thead><tbody id="rows"></tbody></table>
+      <div id="orgBody"></div>
     </section>
   </div>
 </div></main>
@@ -145,7 +144,6 @@ const TYPES = {
 
 const CFG = {url: "https://yqehjgdzlaydvzmwnvgs.supabase.co", key: "sb_publishable_zsWof5jxkwKpfvs58HhUJg_o8LbZFNz"};
 const H = {apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json"};
-const COURSE = "p11";  // the store accepts only its course codes; meetings use exercise "meet-<session>"
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const SID = SESSIONS[params.get("s")] ? params.get("s") : CURRENT;
@@ -155,7 +153,7 @@ const store = {
   set(v){ try { v ? localStorage.setItem("meet-" + SID, JSON.stringify(v)) : localStorage.removeItem("meet-" + SID); } catch(_) {} }
 };
 let type = TYPES[params.get("type")] ? params.get("type") : "dos";
-let len = TYPES[type].lengths[0], mode = "person", day = null, picked = [], held = {}, bookings = [];
+let len = TYPES[type].lengths[0], mode = "person", day = null, picked = [], held = {};
 
 const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 const fmt = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
@@ -175,30 +173,17 @@ const label = ids => { const x = span(ids); return x.day.date + ", " + x.from + 
 const placeOf = b => b.mode === "remote" ? "Remote (online link sent by email)" : S.place;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-async function fetchRows(){
-  const r = await fetch(CFG.url + "/rest/v1/posts?select=body,created_at&course=eq." + COURSE + "&exercise=eq.meet-" + SID + "&order=created_at.asc", {headers: H});
-  if (!r.ok) throw new Error("load");
-  return (await r.json()).map(p => { try { return JSON.parse(p.body); } catch(_) { return null; } }).filter(Boolean);
+// Private store (meetings_private_bookings.sql): the public key only calls three functions.
+async function rpc(fn, args, auth){
+  const r = await fetch(CFG.url + "/rest/v1/rpc/" + fn, {method: "POST", headers: auth ? {...H, Authorization: "Bearer " + auth} : H, body: JSON.stringify(args)});
+  const body = await r.text();
+  if (!r.ok) { let m = "error"; try { m = JSON.parse(body).message || m; } catch(_) {} throw new Error(m); }
+  return body ? JSON.parse(body) : null;
 }
-// A booking stores only the SHA-256 hash of its token (th); the token itself stays in the student's browser.
-// Cancelling publishes the token, so only the person holding it can cancel.
-const sha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, "0")).join("");
-// Bookings are taken in the order they were made; one holds its slots only if all of them were still free.
-async function resolve(rows){
-  const cancelled = new Set(await Promise.all(rows.filter(x => x.t === "cancel" && x.token).map(x => sha(x.token))));
-  const h = {}, kept = [];
-  rows.filter(x => x.t === "book" && x.th && !cancelled.has(x.th)).forEach(x => {
-    const ids = x.slots || [x.slot];
-    if (ids.every(id => byId[id] !== undefined && !h[id])) { ids.forEach(id => h[id] = x); kept.push(x); }
-  });
-  held = h; bookings = kept;
+async function loadTaken(){
+  const ids = await rpc("meeting_taken", {p_session: SID});
+  held = {}; (ids || []).forEach(id => held[id] = true);
 }
-async function post(obj){
-  const r = await fetch(CFG.url + "/rest/v1/posts", {method: "POST", headers: {...H, Prefer: "return=minimal"},
-    body: JSON.stringify({course: COURSE, exercise: "meet-" + SID, author: null, body: JSON.stringify(obj)})});
-  return r.ok;
-}
-
 // Calendar file (.ics) for Outlook, Apple Calendar and Google Calendar.
 function utc(key, hm){   // UK local time to a UTC stamp, correct in both GMT and BST
   const [y, mo, d] = key.split("-").map(Number), [h, mi] = hm.split(":").map(Number);
@@ -223,16 +208,17 @@ function download(name, text){
   a.href = URL.createObjectURL(new Blob([text], {type: "text/calendar"})); a.download = name;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
-const eventOf = (b, forStudent) => { const ids = b.slots || [b.slot], x = span(ids), T = TYPES[b.type] || TYPES.dos;
-  return {uid: b.th, key: x.day.key, from: x.from, to: x.to, where: placeOf(b),
+const eventOf = (b, forStudent) => { const ids = b.slots, x = span(ids), T = TYPES[b.type] || TYPES.dos;
+  return {uid: (b.id || ids[0]) + "-" + SID, key: x.day.key, from: x.from, to: x.to, where: placeOf(b),
     summary: forStudent ? T.long + " with Dr Jerry Chen" : T.label + ": " + b.name,
     desc: forStudent ? "" : b.name + " <" + b.email + ">" + (b.about ? "\n" + b.about : "")}; };
 
+// The student's own booking is kept in their browser; it is shown while its slots are still taken.
 function mine(){
   const me = store.get();
-  const ok = me && me.th && held[me.slots[0]] && held[me.slots[0]].th === me.th;
+  const ok = me && me.token && me.slots && me.slots.every(id => held[id]);
   if (me && !ok) store.set(null);
-  return ok ? held[me.slots[0]] : null;
+  return ok ? me : null;
 }
 const opt = (on, data, main, small) => '<button type="button" role="radio" aria-checked="' + on + '" class="opt' + (on ? " on" : "") + '" ' + data + '>' +
   main + (small ? "<small>" + small + "</small>" : "") + "</button>";
@@ -241,7 +227,7 @@ function render(){
   const my = mine();
   $("mine").style.display = my ? "block" : "none";
   $("flow").style.display = my ? "none" : "block";
-  if (my) $("mineText").textContent = "You are booked: " + (TYPES[my.type] || TYPES.dos).long + ", " + label(my.slots || [my.slot]) + ", " + placeOf(my) + ".";
+  if (my) $("mineText").textContent = "You are booked: " + (TYPES[my.type] || TYPES.dos).long + ", " + label(my.slots) + ", " + placeOf(my) + ".";
 
   $("types").innerHTML = Object.entries(TYPES).map(([k, T]) => opt(k === type, 'data-t="' + k + '"', T.label, T.lengths.map(dur).join(" or "))).join("");
   $("lens").innerHTML = "<span>Length</span>" + TYPES[type].lengths.map(k => opt(k === len, 'data-l="' + k + '"', dur(k))).join("");
@@ -264,18 +250,42 @@ function render(){
     : "Choose a meeting, a day and a time.";
   $("book").disabled = !ok;
 
-  if (params.has("list")) {
-    $("organiser").hidden = false;
-    $("rows").innerHTML = bookings.slice().sort((a, b) => byId[(a.slots || [a.slot])[0]] - byId[(b.slots || [b.slot])[0]]).map(b =>
-      '<tr><td>' + esc(label(b.slots || [b.slot])) + '</td><td>' + esc((TYPES[b.type] || TYPES.dos).label + (b.mode === "remote" ? " (remote)" : "") + (b.about ? ": " + b.about : "")) +
-      '</td><td>' + esc(b.name) + '</td><td>' + esc(b.email) + '</td></tr>').join("") || '<tr><td colspan="4">No bookings yet.</td></tr>';
-  }
 }
 async function refresh(){
-  try { await resolve(await fetchRows()); }
+  try { await loadTaken(); }
   catch(_) { $("msg").className = "msg err"; $("msg").textContent = "The booking list could not be loaded. Please refresh the page."; }
   if (picked.some(id => held[id])) picked = [];
   render();
+}
+
+// Organiser view (?list=1): sign in by emailed link; only jc2205@cam.ac.uk can read the bookings.
+let orgRows = [];
+function orgToken(){
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("access_token")) { try { sessionStorage.setItem("meet-org", h.get("access_token")); } catch(_) {} history.replaceState(null, "", location.pathname + location.search); }
+  try { return sessionStorage.getItem("meet-org"); } catch(_) { return null; }
+}
+async function organiser(){
+  $("organiser").hidden = false;
+  const tok = orgToken();
+  if (!tok) {
+    $("orgBody").innerHTML = '<p>Sign in to see the bookings.</p><div class="two"><div><input id="orgEmail" type="email" value="jc2205@cam.ac.uk"></div><div><button class="btn" id="orgSend" type="button">Email me a sign-in link</button></div></div><p class="msg" id="orgMsg"></p>';
+    $("orgSend").onclick = async () => {
+      const r = await fetch(CFG.url + "/auth/v1/otp?redirect_to=" + encodeURIComponent(location.origin + location.pathname + "?list=1"), {method: "POST", headers: H,
+        body: JSON.stringify({email: $("orgEmail").value.trim(), create_user: true})});
+      $("orgMsg").textContent = r.ok ? "Link sent. Open it on this device." : "The link could not be sent.";
+    };
+    return;
+  }
+  const r = await fetch(CFG.url + "/rest/v1/meeting_bookings?select=id,slots,type,mode,name,email,about&session=eq." + SID + "&cancelled_at=is.null",
+    {headers: {...H, Authorization: "Bearer " + tok}});
+  if (!r.ok) { try { sessionStorage.removeItem("meet-org"); } catch(_) {} $("orgBody").innerHTML = "<p>Your sign-in has expired. Reload the page to sign in again.</p>"; return; }
+  orgRows = (await r.json()).sort((a, b) => byId[a.slots[0]] - byId[b.slots[0]]);
+  $("orgBody").innerHTML = '<p><button class="btn" id="icsAll" type="button">Download all bookings for Outlook (.ics)</button></p>' +
+    '<table class="list"><thead><tr><th>Time</th><th>Meeting</th><th>Name</th><th>Email</th></tr></thead><tbody>' +
+    (orgRows.map(b => '<tr><td>' + esc(label(b.slots)) + '</td><td>' + esc((TYPES[b.type] || TYPES.dos).label + (b.mode === "remote" ? " (remote)" : "") + (b.about ? ": " + b.about : "")) +
+      '</td><td>' + esc(b.name) + '</td><td>' + esc(b.email) + '</td></tr>').join("") || '<tr><td colspan="4">No bookings yet.</td></tr>') + "</tbody></table>";
+  $("icsAll").onclick = () => download("bookings-" + SID + ".ics", ics(orgRows.map(b => eventOf(b, false))));
 }
 
 const on = (id, sel, fn) => $(id).addEventListener("click", e => { const b = e.target.closest(sel); if (b) { fn(b); render(); } });
@@ -290,29 +300,29 @@ $("form").addEventListener("submit", async e => {
   const name = $("name").value.trim(), email = $("email").value.trim(), about = type === "other" ? $("about").value.trim() : "";
   if (!picked.length || !name || !$("email").checkValidity() || (type === "other" && !about)) { $("msg").className = "msg err"; $("msg").textContent = "Please choose a time and fill in every field."; return; }
   $("book").disabled = true; $("msg").className = "msg"; $("msg").textContent = "Booking.";
-  const token = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""), th = await sha(token), ids = picked.slice();
-  if (!(await post({t: "book", slots: ids, type, mode, name, email, about, th}))) {
-    $("msg").className = "msg err"; $("msg").textContent = "The booking did not go through. Please try again."; $("book").disabled = false; return;
+  const token = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""), ids = picked.slice();
+  try {
+    await rpc("meeting_book", {p_session: SID, p_slots: ids, p_type: type, p_mode: mode, p_name: name, p_email: email, p_about: about, p_token: token});
+    store.set({slots: ids, type, mode, token}); picked = []; $("msg").textContent = "";
+  } catch (err) {
+    picked = []; $("msg").className = "msg err";
+    $("msg").textContent = err.message === "slot_taken" ? "Someone booked " + label(ids) + " a moment earlier. Please choose another time."
+      : err.message === "too_many_for_email" ? "This email already has three bookings."
+      : "The booking did not go through. Please try again.";
   }
-  await resolve(await fetchRows());
-  if (held[ids[0]] && held[ids[0]].th === th) {
-    store.set({slots: ids, token, th}); picked = []; $("msg").textContent = "";
-  } else {
-    await post({t: "cancel", token}); picked = [];
-    $("msg").className = "msg err"; $("msg").textContent = "Someone booked " + label(ids) + " a moment earlier. Please choose another time.";
-  }
+  await loadTaken();
   render();
 });
 $("cancel").addEventListener("click", async () => {
   const me = store.get(); if (!me) return;
-  if (!(await post({t: "cancel", token: me.token}))) { alert("The cancellation did not go through. Please try again."); return; }
+  try { await rpc("meeting_cancel", {p_token: me.token}); } catch(_) { alert("The cancellation did not go through. Please try again."); return; }
   store.set(null); await refresh();
 });
 $("addcal").addEventListener("click", () => { const my = mine(); if (my) download("meeting-jerry-chen.ics", ics([eventOf(my, true)])); });
-$("icsAll").addEventListener("click", () => download("bookings-" + SID + ".ics", ics(bookings.map(b => eventOf(b, false)))));
 
 $("title").textContent = S.title; $("intro").textContent = S.intro || "";
 refresh(); setInterval(refresh, 30000);
+if (params.has("list")) organiser();
 </script>
 </body>
 </html>
