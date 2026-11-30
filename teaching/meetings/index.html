@@ -258,34 +258,50 @@ async function refresh(){
   render();
 }
 
-// Organiser view (?list=1): sign in by emailed link; only jc2205@cam.ac.uk can read the bookings.
+// Organiser view (?list=1): email and password sign-in (Supabase Auth); only jc2205@cam.ac.uk can read the bookings.
+// The refresh token is kept in this browser's localStorage so the organiser stays signed in on their own computer.
 let orgRows = [];
-function orgToken(){
-  const h = new URLSearchParams(location.hash.slice(1));
-  if (h.get("access_token")) { try { sessionStorage.setItem("meet-org", h.get("access_token")); } catch(_) {} history.replaceState(null, "", location.pathname + location.search); }
-  try { return sessionStorage.getItem("meet-org"); } catch(_) { return null; }
+const AUTH = CFG.url + "/auth/v1/token?grant_type=";
+const keep = {
+  get(){ try { return JSON.parse(localStorage.getItem("meet-org")) || null; } catch(_) { return null; } },
+  set(v){ try { v ? localStorage.setItem("meet-org", JSON.stringify(v)) : localStorage.removeItem("meet-org"); } catch(_) {} }
+};
+async function authCall(kind, body){
+  const r = await fetch(AUTH + kind, {method: "POST", headers: H, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) return null;
+  const s = {access: j.access_token, refresh: j.refresh_token, until: Date.now() + (j.expires_in || 3600) * 1000 - 60000};
+  keep.set(s); return s;
+}
+async function orgSession(){
+  const s = keep.get(); if (!s) return null;
+  if (Date.now() < s.until) return s;
+  return s.refresh ? await authCall("refresh_token", {refresh_token: s.refresh}) : null;
+}
+function signInForm(msg){
+  $("orgBody").innerHTML = '<p>Sign in to see the bookings.</p><form id="orgForm" class="two"><div><label for="orgEmail">Email</label><input id="orgEmail" type="email" autocomplete="username" value="jc2205@cam.ac.uk" required></div>' +
+    '<div><label for="orgPw">Password</label><input id="orgPw" type="password" autocomplete="current-password" required></div>' +
+    '<div><button class="btn" type="submit">Sign in</button></div></form><p class="msg err" id="orgMsg">' + esc(msg || "") + '</p>';
+  $("orgForm").onsubmit = async e => {
+    e.preventDefault();
+    const s = await authCall("password", {email: $("orgEmail").value.trim(), password: $("orgPw").value});
+    if (s) organiser(); else $("orgMsg").textContent = "Sign-in failed. Check the email and password.";
+  };
 }
 async function organiser(){
   $("organiser").hidden = false;
-  const tok = orgToken();
-  if (!tok) {
-    $("orgBody").innerHTML = '<p>Sign in to see the bookings.</p><div class="two"><div><input id="orgEmail" type="email" value="jc2205@cam.ac.uk"></div><div><button class="btn" id="orgSend" type="button">Email me a sign-in link</button></div></div><p class="msg" id="orgMsg"></p>';
-    $("orgSend").onclick = async () => {
-      const r = await fetch(CFG.url + "/auth/v1/otp?redirect_to=" + encodeURIComponent(location.origin + location.pathname + "?list=1"), {method: "POST", headers: H,
-        body: JSON.stringify({email: $("orgEmail").value.trim(), create_user: true})});
-      $("orgMsg").textContent = r.ok ? "Link sent. Open it on this device." : "The link could not be sent.";
-    };
-    return;
-  }
+  const s = await orgSession();
+  if (!s) { keep.set(null); signInForm(); return; }
   const r = await fetch(CFG.url + "/rest/v1/meeting_bookings?select=id,slots,type,mode,name,email,about&session=eq." + SID + "&cancelled_at=is.null",
-    {headers: {...H, Authorization: "Bearer " + tok}});
-  if (!r.ok) { try { sessionStorage.removeItem("meet-org"); } catch(_) {} $("orgBody").innerHTML = "<p>Your sign-in has expired. Reload the page to sign in again.</p>"; return; }
+    {headers: {...H, Authorization: "Bearer " + s.access}});
+  if (!r.ok) { keep.set(null); signInForm("Your sign-in has expired. Please sign in again."); return; }
   orgRows = (await r.json()).sort((a, b) => byId[a.slots[0]] - byId[b.slots[0]]);
-  $("orgBody").innerHTML = '<p><button class="btn" id="icsAll" type="button">Download all bookings for Outlook (.ics)</button></p>' +
+  $("orgBody").innerHTML = '<p><button class="btn" id="icsAll" type="button">Download all bookings for Outlook (.ics)</button> <button class="btn quiet" id="orgOut" type="button">Sign out</button></p>' +
     '<table class="list"><thead><tr><th>Time</th><th>Meeting</th><th>Name</th><th>Email</th></tr></thead><tbody>' +
     (orgRows.map(b => '<tr><td>' + esc(label(b.slots)) + '</td><td>' + esc((TYPES[b.type] || TYPES.dos).label + (b.mode === "remote" ? " (remote)" : "") + (b.about ? ": " + b.about : "")) +
       '</td><td>' + esc(b.name) + '</td><td>' + esc(b.email) + '</td></tr>').join("") || '<tr><td colspan="4">No bookings yet.</td></tr>') + "</tbody></table>";
   $("icsAll").onclick = () => download("bookings-" + SID + ".ics", ics(orgRows.map(b => eventOf(b, false))));
+  $("orgOut").onclick = () => { keep.set(null); signInForm(); };
 }
 
 const on = (id, sel, fn) => $(id).addEventListener("click", e => { const b = e.target.closest(sel); if (b) { fn(b); render(); } });
