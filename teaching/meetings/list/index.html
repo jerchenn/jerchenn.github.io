@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Meetings · Dr Jerry Chen</title>
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon-64.png?v=1">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=1">
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c1c1c;--body:#6f6a62;--hair:#d9d1c2;--canvas:#f7f1e6;--canvas-soft:#efe7d8;--paper:#fffdf8;--red:#c8322b;--red-deep:#a3261f;--on-primary:#f7f1e6;
+  --display:"Playfair Display","Times New Roman",Georgia,serif;--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ink:#1c1c1c;--canvas:#f7f1e6}}
+:root[data-theme="dark"]{--ink:#1c1c1c;--canvas:#f7f1e6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--serif);font-size:16px;line-height:24px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border-radius:0;cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.mast{border-bottom:3px double var(--red);padding:18px 16px 12px}
+.mast .wrap{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:1180px}
+.word{font-family:var(--display);font-size:28px;letter-spacing:-.3px;line-height:1;text-transform:uppercase}
+nav{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+nav a{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.6px;line-height:18px;text-transform:uppercase;padding:4px 0;border-bottom:2px solid transparent}
+nav a:hover{border-bottom-color:var(--red);color:var(--red)}
+main{padding:44px 0 72px}
+h1{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.12;letter-spacing:-.3px;margin:0 0 8px}
+.intro{color:var(--body);margin:0 0 32px}
+.step{border-top:2px solid var(--red);padding:16px 0 28px}
+.step h2{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--red);margin:0 0 14px;display:flex;gap:10px;align-items:baseline}
+.step h2 b{font-family:var(--display);font-weight:400;font-size:22px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.opt{border:1px solid var(--hair);background:var(--paper);padding:12px 16px;text-align:left;line-height:1.25}
+.opt:hover{border-color:var(--red)}
+.opt.on{border-color:var(--red);background:var(--red);color:var(--on-primary)}
+.opt small{display:block;font-family:var(--sans);font-size:12px;color:var(--body);margin-top:3px}
+.opt.on small{color:var(--on-primary)}
+.types .opt{flex:1 1 180px;font-family:var(--display);font-size:19px}
+.sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.sub span{font-family:var(--sans);font-size:12px;color:var(--body);margin-right:4px}
+.sub .opt{font-family:var(--sans);font-size:14px;padding:7px 14px}
+.days .opt{flex:1 1 150px;font-family:var(--display);font-size:19px}
+.times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.times i{display:block}
+.times .opt{font-family:var(--sans);font-size:15px;text-align:center;padding:10px 6px}
+.empty{font-family:var(--sans);font-size:14px;color:var(--body);margin:14px 0 0}
+label{display:block;font-family:var(--sans);font-size:12px;color:var(--body);margin:0 0 6px}
+input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--hair);background:var(--paper);border-radius:0;margin:0 0 14px}
+input:focus,.opt:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.summary{border:1px solid var(--ink);background:var(--paper);padding:14px 16px;margin:4px 0 14px;font-size:17px}
+.summary.none{border-style:dashed;border-color:var(--hair);color:var(--body);font-size:15px}
+.btn{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;padding:12px 22px;border:1px solid var(--red);background:var(--red);color:var(--on-primary)}
+.btn.quiet{background:var(--canvas);color:var(--red)}
+.btn:disabled{opacity:.45;cursor:default}
+.msg{min-height:24px;margin:12px 0 0;font-family:var(--sans);font-size:14px}
+.msg.err{color:var(--red-deep)}
+.mybox{border:2px solid var(--red);padding:18px;margin:0 0 32px;display:none}
+.mybox p{margin:0 0 14px;font-size:18px}
+.mybox .btn{margin:0 8px 8px 0}
+.orglink{margin:40px 0 0;font-family:var(--sans);font-size:12px;letter-spacing:1.2px;text-transform:uppercase}
+.orglink a{color:var(--body);border-bottom:1px solid var(--hair)}
+.orglink a:hover{color:var(--red);border-bottom-color:var(--red)}
+.list{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:14px;margin-top:8px}
+.list td,.list th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--hair)}
+@media (max-width:560px){h1{font-size:32px}.two{grid-template-columns:1fr}}
+</style>
+
+<header class="mast"><div class="wrap"><a class="word" href="/">Dr Jerry Chen</a><nav><a href="/#research">Research</a><a href="/#publications">Publications</a><a href="/#teaching">Teaching</a><a href="/teaching/meetings/" style="border-bottom-color:var(--red);color:var(--red)">Meetings</a><a href="/#cv">CV</a><a href="/#contact">Contact</a></nav></div></header>
+
+<main><div class="wrap">
+  <h1 id="title">Book a meeting</h1>
+  <p class="intro" id="intro"></p>
+
+  <div class="mybox" id="mine">
+    <p id="mineText"></p>
+    <button class="btn" id="addcal" type="button">Add to calendar</button>
+    <button class="btn quiet" id="cancel" type="button">Cancel this booking</button>
+  </div>
+
+  <div id="flow">
+    <section class="step">
+      <h2>1 <b>Meeting</b></h2>
+      <div class="row types" id="types" role="radiogroup" aria-label="Type of meeting"></div>
+      <div class="sub" id="lens" role="radiogroup" aria-label="Length"></div>
+    </section>
+
+    <section class="step">
+      <h2>2 <b>Day and time</b></h2>
+      <div class="row days" id="days" role="radiogroup" aria-label="Day"></div>
+      <div id="times"></div>
+    </section>
+
+    <section class="step">
+      <h2>3 <b>Your details</b></h2>
+      <form id="form" autocomplete="on">
+        <div class="two">
+          <div><label for="name">Full name</label><input id="name" name="name" required maxlength="80"></div>
+          <div><label for="email">Email</label><input id="email" name="email" type="email" required maxlength="120" placeholder="crsid@cam.ac.uk"></div>
+        </div>
+        <div id="aboutBox"><label for="about">What is the appointment about?</label><input id="about" name="about" maxlength="200"></div>
+        <label>Where</label>
+        <div class="row" id="modes" role="radiogroup" aria-label="Where" style="margin-bottom:18px"></div>
+        <div class="summary none" id="summary">Choose a meeting, a day and a time.</div>
+        <button class="btn" id="book" type="submit" disabled>Book</button>
+        <p class="msg" id="msg" aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
+
+  <div id="organiser" hidden>
+    <section class="step">
+      <h2><b>Bookings</b></h2>
+      <div id="orgBody"></div>
+    </section>
+  </div>
+  <p class="orglink"><a href="/teaching/meetings/list/">Bookings (organiser)</a></p>
+</div></main>
+
+<script>
+// Sessions: one entry per round of meetings. CURRENT is shown at /teaching/meetings/; ?s= picks another,
+// ?type= (dos, diss or other) preselects the meeting. Times are 24-hour UK time in `minutes`-long slots.
+const SESSIONS = {
+  "eot-2026-12-04": {
+    title: "Book a meeting",
+    intro: "End-of-term meetings in Michaelmas 2026.",
+    minutes: 15,
+    days: [
+      {key: "2026-12-02", date: "Wednesday 2 December", short: "Wed 2 Dec", start: "16:00", end: "18:00"},
+      {key: "2026-12-03", date: "Thursday 3 December", short: "Thu 3 Dec", start: "16:00", end: "18:00"},
+      {key: "2026-12-04", date: "Friday 4 December", short: "Fri 4 Dec", start: "14:00", end: "16:00"}
+    ],
+    place: "Office BB36, Queens' College"
+  }
+};
+const CURRENT = "eot-2026-12-04";
+// lengths are in slots: with 15-minute slots, [1, 2] offers 15 or 30 minutes
+const TYPES = {
+  dos:   {label: "DoS meeting", long: "Director of Studies meeting", lengths: [1, 2]},
+  diss:  {label: "Dissertation supervision", long: "Dissertation supervision", lengths: [2, 4]},
+  other: {label: "Other appointment", long: "Appointment", lengths: [1, 2]}
+};
+
+const CFG = {url: "https://yqehjgdzlaydvzmwnvgs.supabase.co", key: "sb_publishable_zsWof5jxkwKpfvs58HhUJg_o8LbZFNz"};
+const H = {apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json"};
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+if (/\/list\/?$/.test(location.pathname)) params.set("list", "1");   // jerchenn.com/teaching/meetings/list/
+const SID = SESSIONS[params.get("s")] ? params.get("s") : CURRENT;
+const S = SESSIONS[SID];
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem("meet-" + SID)) || null; } catch(_) { return null; } },
+  set(v){ try { v ? localStorage.setItem("meet-" + SID, JSON.stringify(v)) : localStorage.removeItem("meet-" + SID); } catch(_) {} }
+};
+let type = TYPES[params.get("type")] ? params.get("type") : "dos";
+let len = TYPES[type].lengths[0], mode = "person", day = null, picked = [], held = {};
+
+const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const fmt = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const dur = n => { const m = n * S.minutes; return m % 60 ? m + " minutes" : (m / 60) + (m === 60 ? " hour" : " hours"); };
+const SLOTS = [];
+S.days.forEach(d => { for (let m = toMin(d.start); m + S.minutes <= toMin(d.end); m += S.minutes)
+  SLOTS.push({id: d.key + " " + fmt(m), day: d, from: fmt(m), to: fmt(m + S.minutes)}); });
+const byId = Object.fromEntries(SLOTS.map((x, i) => [x.id, i]));
+function run(id, n){   // the n consecutive slots starting at id on the same day, or null
+  const i = byId[id], out = [];
+  for (let k = 0; k < n; k++) { const x = SLOTS[i + k]; if (!x || x.day !== SLOTS[i].day) return null; out.push(x.id); }
+  return out;
+}
+const startsFree = d => SLOTS.filter(x => x.day === d).filter(x => { const r = run(x.id, len); return r && r.every(id => !held[id]); });
+const span = ids => { const a = SLOTS[byId[ids[0]]], b = SLOTS[byId[ids[ids.length - 1]]]; return {day: a.day, from: a.from, to: b.to}; };
+const label = ids => { const x = span(ids); return x.day.date + ", " + x.from + "–" + x.to; };
+const placeOf = b => b.mode === "remote" ? "Remote (online link sent by email)" : S.place;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Private store (meetings_private_bookings.sql): the public key only calls three functions.
+async function rpc(fn, args, auth){
+  const r = await fetch(CFG.url + "/rest/v1/rpc/" + fn, {method: "POST", headers: auth ? {...H, Authorization: "Bearer " + auth} : H, body: JSON.stringify(args)});
+  const body = await r.text();
+  if (!r.ok) { let m = "error"; try { m = JSON.parse(body).message || m; } catch(_) {} throw new Error(m); }
+  return body ? JSON.parse(body) : null;
+}
+async function loadTaken(){
+  const ids = await rpc("meeting_taken", {p_session: SID});
+  held = {}; (ids || []).forEach(id => held[id] = true);
+}
+// Calendar file (.ics) for Outlook, Apple Calendar and Google Calendar.
+function utc(key, hm){   // UK local time to a UTC stamp, correct in both GMT and BST
+  const [y, mo, d] = key.split("-").map(Number), [h, mi] = hm.split(":").map(Number);
+  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/London", hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"}).formatToParts(new Date(guess)).map(x => [x.type, x.value]));
+  const shown = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+  return new Date(guess - (shown - guess)).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+}
+const icsText = t => String(t).replace(/[\;,]/g, m => "\\" + m).replace(/\n/g, "\\n");
+function ics(events){
+  const now = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//jerchenn.com//meetings//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  events.forEach(e => lines.push("BEGIN:VEVENT", "UID:" + e.uid + "@jerchenn.com", "DTSTAMP:" + now,
+    "DTSTART:" + utc(e.key, e.from), "DTEND:" + utc(e.key, e.to), "SUMMARY:" + icsText(e.summary),
+    "LOCATION:" + icsText(e.where), "DESCRIPTION:" + icsText(e.desc || ""), "END:VEVENT"));
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n") + "\r\n";
+}
+function download(name, text){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type: "text/calendar"})); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+const eventOf = (b, forStudent) => { const ids = b.slots, x = span(ids), T = TYPES[b.type] || TYPES.dos;
+  return {uid: (b.id || ids[0]) + "-" + SID, key: x.day.key, from: x.from, to: x.to, where: placeOf(b),
+    summary: forStudent ? T.long + " with Dr Jerry Chen" : T.label + ": " + b.name,
+    desc: forStudent ? "" : b.name + " <" + b.email + ">" + (b.about ? "\n" + b.about : "")}; };
+
+// The student's own booking is kept in their browser; it is shown while its slots are still taken.
+function mine(){
+  const me = store.get();
+  const ok = me && me.token && me.slots && me.slots.every(id => held[id]);
+  if (me && !ok) store.set(null);
+  return ok ? me : null;
+}
+const opt = (on, data, main, small) => '<button type="button" role="radio" aria-checked="' + on + '" class="opt' + (on ? " on" : "") + '" ' + data + '>' +
+  main + (small ? "<small>" + small + "</small>" : "") + "</button>";
+
+function render(){
+  const my = mine();
+  $("mine").style.display = my ? "block" : "none";
+  $("flow").style.display = my ? "none" : "block";
+  if (my) $("mineText").textContent = "You are booked: " + (TYPES[my.type] || TYPES.dos).long + ", " + label(my.slots) + ", " + placeOf(my) + ".";
+
+  $("types").innerHTML = Object.entries(TYPES).map(([k, T]) => opt(k === type, 'data-t="' + k + '"', T.label, T.lengths.map(dur).join(" or "))).join("");
+  $("lens").innerHTML = "<span>Length</span>" + TYPES[type].lengths.map(k => opt(k === len, 'data-l="' + k + '"', dur(k))).join("");
+
+  if (!day || !startsFree(day).length) day = S.days.find(d => startsFree(d).length) || S.days[0];
+  $("days").innerHTML = S.days.map(d => { const n = startsFree(d).length;
+    return opt(d === day, 'data-d="' + d.key + '"', d.short, d.start + "–" + d.end + " · " + (n ? n + " free" : "full")); }).join("");
+  const free = startsFree(day);
+  // one row per hour, columns :00 :15 :30 :45; a time that is not free leaves its cell empty so the columns stay aligned
+  const freeIds = new Set(free.map(x => x.id));
+  $("times").innerHTML = free.length ? '<div class="times">' + SLOTS.filter(x => x.day === day).map(x =>
+      freeIds.has(x.id) ? opt(picked[0] === x.id, 'data-s="' + x.id + '"', x.from) : "<i></i>").join("") + "</div>"
+    : '<p class="empty">No ' + dur(len) + " times left on " + day.date + ".</p>";
+
+  $("aboutBox").style.display = type === "other" ? "block" : "none";
+  $("modes").innerHTML = opt(mode === "person", 'data-m="person"', "In person", S.place) + opt(mode === "remote", 'data-m="remote"', "Remote", "Online link sent by email");
+  const ok = picked.length;
+  $("summary").className = "summary" + (ok ? "" : " none");
+  $("summary").textContent = ok ? TYPES[type].label + ", " + dur(len) + ": " + label(picked) + (mode === "remote" ? ", remote" : ", in person")
+    : "Choose a meeting, a day and a time.";
+  $("book").disabled = !ok;
+
+}
+async function refresh(){
+  try { await loadTaken(); }
+  catch(_) { $("msg").className = "msg err"; $("msg").textContent = "The booking list could not be loaded. Please refresh the page."; }
+  if (picked.some(id => held[id])) picked = [];
+  render();
+}
+
+// Organiser view (?list=1): email and password sign-in (Supabase Auth); only jc2205@cam.ac.uk can read the bookings.
+// The refresh token is kept in this browser's localStorage so the organiser stays signed in on their own computer.
+let orgRows = [];
+const AUTH = CFG.url + "/auth/v1/token?grant_type=";
+const keep = {
+  get(){ try { return JSON.parse(localStorage.getItem("meet-org")) || null; } catch(_) { return null; } },
+  set(v){ try { v ? localStorage.setItem("meet-org", JSON.stringify(v)) : localStorage.removeItem("meet-org"); } catch(_) {} }
+};
+async function authCall(kind, body){
+  const r = await fetch(AUTH + kind, {method: "POST", headers: H, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) return null;
+  const s = {access: j.access_token, refresh: j.refresh_token, until: Date.now() + (j.expires_in || 3600) * 1000 - 60000};
+  keep.set(s); return s;
+}
+async function orgSession(){
+  const s = keep.get(); if (!s) return null;
+  if (Date.now() < s.until) return s;
+  return s.refresh ? await authCall("refresh_token", {refresh_token: s.refresh}) : null;
+}
+function signInForm(msg){
+  $("orgBody").innerHTML = '<p>Sign in to see the bookings.</p><form id="orgForm" class="two"><div><label for="orgEmail">Email</label><input id="orgEmail" type="email" autocomplete="username" value="jc2205@cam.ac.uk" required></div>' +
+    '<div><label for="orgPw">Password</label><input id="orgPw" type="password" autocomplete="current-password" required></div>' +
+    '<div><button class="btn" type="submit">Sign in</button></div></form><p class="msg err" id="orgMsg">' + esc(msg || "") + '</p>';
+  $("orgForm").onsubmit = async e => {
+    e.preventDefault();
+    const s = await authCall("password", {email: $("orgEmail").value.trim(), password: $("orgPw").value});
+    if (s) organiser(); else $("orgMsg").textContent = "Sign-in failed. Check the email and password.";
+  };
+}
+async function organiser(){
+  $("organiser").hidden = false;
+  const s = await orgSession();
+  if (!s) { keep.set(null); signInForm(); return; }
+  const r = await fetch(CFG.url + "/rest/v1/meeting_bookings?select=id,slots,type,mode,name,email,about&session=eq." + SID + "&cancelled_at=is.null",
+    {headers: {...H, Authorization: "Bearer " + s.access}});
+  if (!r.ok) { keep.set(null); signInForm("Your sign-in has expired. Please sign in again."); return; }
+  orgRows = (await r.json()).sort((a, b) => byId[a.slots[0]] - byId[b.slots[0]]);
+  $("orgBody").innerHTML = '<p><button class="btn" id="icsAll" type="button">Download all bookings for Outlook (.ics)</button> <button class="btn quiet" id="orgOut" type="button">Sign out</button></p>' +
+    '<table class="list"><thead><tr><th>Time</th><th>Meeting</th><th>Name</th><th>Email</th></tr></thead><tbody>' +
+    (orgRows.map(b => '<tr><td>' + esc(label(b.slots)) + '</td><td>' + esc((TYPES[b.type] || TYPES.dos).label + (b.mode === "remote" ? " (remote)" : "") + (b.about ? ": " + b.about : "")) +
+      '</td><td>' + esc(b.name) + '</td><td>' + esc(b.email) + '</td></tr>').join("") || '<tr><td colspan="4">No bookings yet.</td></tr>') + "</tbody></table>";
+  $("icsAll").onclick = () => download("bookings-" + SID + ".ics", ics(orgRows.map(b => eventOf(b, false))));
+  $("orgOut").onclick = () => { keep.set(null); signInForm(); };
+}
+
+const on = (id, sel, fn) => $(id).addEventListener("click", e => { const b = e.target.closest(sel); if (b) { fn(b); render(); } });
+on("types", ".opt", b => { type = b.dataset.t; len = TYPES[type].lengths[0]; picked = []; });
+on("lens", ".opt", b => { len = +b.dataset.l; picked = []; });
+on("days", ".opt", b => { day = S.days.find(d => d.key === b.dataset.d); picked = []; });
+on("times", ".opt", b => { picked = run(b.dataset.s, len) || []; $("msg").textContent = ""; });
+on("modes", ".opt", b => { mode = b.dataset.m; });
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("name").value.trim(), email = $("email").value.trim(), about = type === "other" ? $("about").value.trim() : "";
+  if (!picked.length || !name || !$("email").checkValidity() || (type === "other" && !about)) { $("msg").className = "msg err"; $("msg").textContent = "Please choose a time and fill in every field."; return; }
+  $("book").disabled = true; $("msg").className = "msg"; $("msg").textContent = "Booking.";
+  const token = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""), ids = picked.slice();
+  try {
+    await rpc("meeting_book", {p_session: SID, p_slots: ids, p_type: type, p_mode: mode, p_name: name, p_email: email, p_about: about, p_token: token});
+    store.set({slots: ids, type, mode, token}); picked = []; $("msg").textContent = "";
+  } catch (err) {
+    picked = []; $("msg").className = "msg err";
+    $("msg").textContent = err.message === "slot_taken" ? "Someone booked " + label(ids) + " a moment earlier. Please choose another time."
+      : err.message === "too_many_for_email" ? "This email already has three bookings."
+      : "The booking did not go through. Please try again.";
+  }
+  await loadTaken();
+  render();
+});
+$("cancel").addEventListener("click", async () => {
+  const me = store.get(); if (!me) return;
+  try { await rpc("meeting_cancel", {p_token: me.token}); } catch(_) { alert("The cancellation did not go through. Please try again."); return; }
+  store.set(null); await refresh();
+});
+$("addcal").addEventListener("click", () => { const my = mine(); if (my) download("meeting-jerry-chen.ics", ics([eventOf(my, true)])); });
+
+$("title").textContent = S.title; $("intro").textContent = S.intro || "";
+refresh(); setInterval(refresh, 30000);
+if (params.has("list")) organiser();
+</script>
+</body>
+</html>

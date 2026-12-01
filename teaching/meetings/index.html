@@ -63,6 +63,9 @@ input:focus,.opt:focus-visible{outline:2px solid var(--red);outline-offset:1px}
 .mybox{border:2px solid var(--red);padding:18px;margin:0 0 32px;display:none}
 .mybox p{margin:0 0 14px;font-size:18px}
 .mybox .btn{margin:0 8px 8px 0}
+.orglink{margin:40px 0 0;font-family:var(--sans);font-size:12px;letter-spacing:1.2px;text-transform:uppercase}
+.orglink a{color:var(--body);border-bottom:1px solid var(--hair)}
+.orglink a:hover{color:var(--red);border-bottom-color:var(--red)}
 .list{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:14px;margin-top:8px}
 .list td,.list th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--hair)}
 @media (max-width:560px){h1{font-size:32px}.two{grid-template-columns:1fr}}
@@ -116,6 +119,7 @@ input:focus,.opt:focus-visible{outline:2px solid var(--red);outline-offset:1px}
       <div id="orgBody"></div>
     </section>
   </div>
+  <p class="orglink"><a href="/teaching/meetings/list/">Bookings (organiser)</a></p>
 </div></main>
 
 <script>
@@ -146,6 +150,7 @@ const CFG = {url: "https://yqehjgdzlaydvzmwnvgs.supabase.co", key: "sb_publishab
 const H = {apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json"};
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+if (/\/list\/?$/.test(location.pathname)) params.set("list", "1");   // jerchenn.com/teaching/meetings/list/
 const SID = SESSIONS[params.get("s")] ? params.get("s") : CURRENT;
 const S = SESSIONS[SID];
 const store = {
